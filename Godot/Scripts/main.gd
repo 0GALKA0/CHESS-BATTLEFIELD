@@ -75,58 +75,99 @@ func _arena_decor():
         arena_root.add_child(pillar)
 
 func _piece_mesh(kind:int, white:bool) -> Node3D:
+    # Each chess role is represented by a stylized humanoid combatant.
     var root=Node3D.new()
     root.set_script(PieceMotion)
     root.set("piece_kind",kind)
     root.set("is_white",white)
-    var color=Color("#e9dfc9") if white else Color("#202638")
-    var gold=_mat(Color("#c69a50"),0.82,0.22)
-    var body=_mat(color,0.48,0.3)
-    _add_cylinder(root,0.28,0.35,0.16,body,0.12)
-    _add_cylinder(root,0.21,0.24,0.45,body,0.38)
+    var armor=_mat(Color("#e9dfc9") if white else Color("#202638"),0.62,0.28)
+    var trim=_mat(Color("#d4ad63") if white else Color("#a92e3c"),0.82,0.2)
+    var dark=_mat(Color("#665b50") if white else Color("#090d16"),0.35,0.4)
+    var skin=_mat(Color("#c99b79") if white else Color("#805d54"),0.05,0.65)
+    var steel=_mat(Color("#cbd3df") if white else Color("#711f32"),0.9,0.18)
     match kind:
-        1:
-            _add_sphere(root,0.19,0.65,body)
-        2:
-            # Knight: sculpted horse head, muzzle, ears and swept mane
-            _add_box(root,Vector3(0.20,0.46,0.18),Vector3(-0.02,0.76,0),body)
-            var horse_head=MeshInstance3D.new(); var hs=SphereMesh.new(); hs.radius=0.19; hs.height=0.38
-            horse_head.mesh=hs; horse_head.position=Vector3(0.12,0.94,-0.01); horse_head.material_override=body; root.add_child(horse_head)
-            _add_box(root,Vector3(0.23,0.12,0.14),Vector3(0.25,0.85,-0.02),body)
-            _add_box(root,Vector3(0.08,0.22,0.07),Vector3(0.02,1.12,-0.09),gold)
-            _add_box(root,Vector3(0.08,0.22,0.07),Vector3(0.02,1.12,0.09),gold)
-            for i in 3:
-                _add_box(root,Vector3(0.10,0.20,0.12),Vector3(-0.15,0.96-i*0.10,0),gold)
-            var eye=MeshInstance3D.new(); var es=SphereMesh.new(); es.radius=0.025; es.height=0.05
-            eye.mesh=es; eye.position=Vector3(0.23,0.99,-0.15); eye.material_override=gold; root.add_child(eye)
-        3:
-            _add_cylinder(root,0.17,0.12,0.24,gold,0.66)
-            _add_sphere(root,0.15,0.85,body)
-            # Bishop sniper rifle and scope silhouette
-            var rifle=MeshInstance3D.new(); var b=BoxMesh.new(); b.size=Vector3(0.62,0.10,0.12); rifle.mesh=b; rifle.position=Vector3(0.28,0.78,0); rifle.material_override=gold; root.add_child(rifle)
-            var scope=MeshInstance3D.new(); var c=CylinderMesh.new(); c.top_radius=0.055; c.bottom_radius=0.055; c.height=0.23; scope.mesh=c; scope.rotation_degrees.z=90; scope.position=Vector3(0.25,0.9,0); scope.material_override=body; root.add_child(scope)
-        4:
-            # Rook: fortified tower with battlements and arrow slits
-            _add_cylinder(root,0.28,0.28,0.35,body,0.7)
-            _add_cylinder(root,0.30,0.22,0.10,gold,0.92)
-            for x in [-0.18,0.0,0.18]:
-                for z in [-0.18,0.18]: _add_box(root,Vector3(0.09,0.20,0.09),Vector3(x,1.05,z),gold)
-            for z in [-0.18,0.18]:
-                for x in [-0.16,0.16]: _add_box(root,Vector3(0.045,0.14,0.035),Vector3(x,0.72,z),gold)
-        5:
-            # Queen: raised crown with four jewel points
-            _add_cylinder(root,0.18,0.32,0.3,gold,0.78)
-            _add_sphere(root,0.12,0.9,body)
-            for x in [-0.13,0.13]:
-                for z in [-0.10,0.10]: _add_sphere(root,0.045,1.08,gold)
-        6:
-            _add_cylinder(root,0.2,0.2,0.35,gold,0.8)
-            _add_sphere(root,0.18,0.94,body)
-            # King: unmistakable royal cross finial
-            _add_box(root,Vector3(0.09,0.36,0.09),Vector3(0,1.22,0),gold)
-            _add_box(root,Vector3(0.3,0.075,0.09),Vector3(0,1.27,0),gold)
-            _add_sphere(root,0.07,1.43,gold)
+        1: # Pawn — light infantry swordsman
+            _add_humanoid(root,armor,trim,dark,skin,0.0,0.0)
+            _add_sword(root,trim,Vector3(0.38,0.73,0.0),0.18)
+            _add_box(root,Vector3(0.34,0.48,0.10),Vector3(-0.02,0.72,0.22),dark) # short cape
+        2: # Knight — mounted cavalry, rider and warhorse
+            _add_box(root,Vector3(0.86,0.48,0.42),Vector3(0.0,0.66,0.0),armor)
+            _add_sphere(root,0.24,0.83,armor)
+            _add_box(root,Vector3(0.28,0.24,0.25),Vector3(0.42,0.88,0.0),armor)
+            _add_box(root,Vector3(0.22,0.18,0.16),Vector3(0.53,0.77,0.0),dark)
+            for x in [-0.28,0.28]:
+                for z in [-0.15,0.15]:
+                    _add_capsule(root,0.075,0.43,Vector3(x,0.28,z),armor)
+            _add_capsule(root,0.075,0.42,Vector3(-0.03,1.15,0.0),armor)
+            _add_humanoid(root,armor,trim,dark,skin,0.82,0.0)
+            _add_sword(root,steel,Vector3(0.43,1.54,0.0),-0.42)
+            _add_box(root,Vector3(0.28,0.42,0.07),Vector3(-0.05,1.22,0.25),trim)
+            _add_box(root,Vector3(0.10,0.22,0.08),Vector3(0.38,1.08,-0.10),trim)
+        3: # Bishop — sniper warrior with long rifle and scope
+            _add_humanoid(root,armor,trim,dark,skin,0.0,0.0)
+            _add_box(root,Vector3(0.82,0.11,0.12),Vector3(0.38,0.86,0.0),steel)
+            _add_cylinder(root,0.055,0.055,0.24,trim,0.98)
+            _add_box(root,Vector3(0.20,0.16,0.18),Vector3(0.18,0.75,0.0),dark)
+            _add_box(root,Vector3(0.12,0.28,0.12),Vector3(-0.02,1.17,0.0),trim)
+        4: # Rook — heavily armored shield guardian
+            _add_humanoid(root,armor,trim,dark,skin,0.0,0.0)
+            _add_box(root,Vector3(0.52,0.62,0.16),Vector3(0.48,0.72,0.0),steel)
+            _add_box(root,Vector3(0.36,0.44,0.08),Vector3(0.48,0.73,-0.02),trim)
+            _add_sword(root,steel,Vector3(-0.42,0.72,0.0),0.1)
+            _add_box(root,Vector3(0.58,0.24,0.12),Vector3(0.0,1.12,0.0),trim)
+        5: # Queen — legendary champion, unmistakably elite knight
+            _add_humanoid(root,armor,trim,dark,skin,0.0,0.0)
+            _add_box(root,Vector3(0.56,0.66,0.12),Vector3(-0.02,0.73,0.22),dark)
+            _add_box(root,Vector3(0.42,0.58,0.08),Vector3(-0.02,0.74,0.29),trim)
+            _add_sword(root,steel,Vector3(0.48,0.83,0.0),-0.28,0.95)
+            _add_box(root,Vector3(0.34,0.12,0.12),Vector3(0.0,1.55,0.0),trim)
+            _add_box(root,Vector3(0.10,0.30,0.10),Vector3(0.0,1.72,0.0),trim)
+            for x in [-0.16,0.16]:
+                _add_sphere(root,0.06,1.68,steel)
+            _add_box(root,Vector3(0.62,0.18,0.10),Vector3(0.0,1.35,0.0),steel)
+        6: # King — field commander with crown and royal sword
+            _add_humanoid(root,armor,trim,dark,skin,0.0,0.0)
+            _add_sword(root,steel,Vector3(0.46,0.82,0.0),-0.12,0.82)
+            _add_box(root,Vector3(0.38,0.18,0.12),Vector3(0.0,1.52,0.0),trim)
+            _add_box(root,Vector3(0.10,0.22,0.10),Vector3(0.0,1.69,0.0),trim)
+            _add_box(root,Vector3(0.28,0.08,0.10),Vector3(0.0,1.63,0.0),trim)
     return root
+
+func _add_humanoid(root,armor,trim,dark,skin,offset_y:float=0.0,unused:float=0.0):
+    _add_capsule(root,0.13,0.40,Vector3(0.0,0.82+offset_y,0.0),armor)
+    _add_box(root,Vector3(0.36,0.38,0.23),Vector3(0.0,0.92+offset_y,0.0),armor)
+    _add_box(root,Vector3(0.40,0.12,0.25),Vector3(0.0,0.76+offset_y,0.0),trim)
+    _add_sphere(root,0.14,1.22+offset_y,skin)
+    _add_box(root,Vector3(0.27,0.18,0.24),Vector3(0.0,1.25+offset_y,0.0),armor)
+    _add_box(root,Vector3(0.20,0.08,0.20),Vector3(0.0,1.37+offset_y,0.0),trim)
+    for x in [-0.23,0.23]:
+        _add_capsule(root,0.075,0.40,Vector3(x,0.91+offset_y,0.0),armor)
+        _add_sphere(root,0.075,0.70+offset_y,skin)
+    for x in [-0.11,0.11]:
+        _add_capsule(root,0.085,0.42,Vector3(x,0.30+offset_y,0.0),dark)
+        _add_box(root,Vector3(0.17,0.10,0.28),Vector3(x,0.08+offset_y,0.04),trim)
+    _add_box(root,Vector3(0.18,0.10,0.28),Vector3(0.0,1.03+offset_y,0.16),trim)
+
+func _add_capsule(root,radius:float,height:float,pos:Vector3,mat):
+    var n=MeshInstance3D.new()
+    var mesh=CapsuleMesh.new()
+    mesh.radius=radius
+    mesh.height=height
+    n.mesh=mesh
+    n.position=pos
+    n.material_override=mat
+    root.add_child(n)
+
+func _add_sword(root,mat,pos:Vector3,angle:float=0.0,length:float=0.7):
+    _add_box(root,Vector3(0.065,length,0.045),pos,mat)
+    var guard=MeshInstance3D.new()
+    var mesh=BoxMesh.new()
+    mesh.size=Vector3(0.25,0.055,0.07)
+    guard.mesh=mesh
+    guard.position=pos+Vector3(0,-length*0.42,0)
+    guard.rotation.z=angle
+    guard.material_override=mat
+    root.add_child(guard)
 
 func _add_cylinder(root,r1,r2,h,mat,y):
     var n=MeshInstance3D.new(); var m=CylinderMesh.new(); m.top_radius=r1; m.bottom_radius=r2; m.height=h; n.mesh=m; n.position.y=y; n.material_override=mat; root.add_child(n)
