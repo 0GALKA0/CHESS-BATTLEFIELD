@@ -138,6 +138,9 @@ for faction, material, offset in [("Ivory", ivory, 0), ("Obsidian", obsidian, 8)
         lathe(f"{faction}_{kind}", profile, material, x)
         decorate(kind, faction, x, material)
         created = [obj for obj in bpy.data.objects if obj not in before]
+        # Export each figure centered at its own origin; don't bake the lineup offset into FBX.
+        for obj in created:
+            obj.location.x -= x
         bpy.ops.object.select_all(action="DESELECT")
         for obj in created:
             obj.select_set(True)
