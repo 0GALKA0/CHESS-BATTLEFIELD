@@ -39,7 +39,8 @@ namespace UnityEngine
  public class Material:Object{public Color color;public Material(Shader s){}public bool HasProperty(string n)=>true;public void SetFloat(string n,float v){}}
  public enum CameraClearFlags{Skybox,SolidColor,Depth,Nothing} public class Camera:Behaviour{public static Camera main;public float fieldOfView;public CameraClearFlags clearFlags;public Color backgroundColor;public Ray ScreenPointToRay(Vector2 p)=>new Ray();}
  public enum LightType{Directional,Point,Spot,Area} public enum LightShadows{None,Hard,Soft} public class Light:Behaviour{public LightType type;public float intensity;public Color color;public LightShadows shadows;public float shadowStrength;}
- public static class Debug{public static void Log(object message){}}\n public static class RenderSettings{public static Color ambientLight,fogColor;public static bool fog;public static float fogDensity;}
+ public static class Debug{public static void Log(object message){}}
+ public static class RenderSettings{public static Color ambientLight,fogColor;public static bool fog;public static float fogDensity;}
  public static class Screen{public static int width=1280,height=720;} public static class Time{public static float deltaTime=.016f;}
  public class WaitForSeconds{public WaitForSeconds(float s){}}
  public struct Rect{public Rect(float x,float y,float w,float h){}}
