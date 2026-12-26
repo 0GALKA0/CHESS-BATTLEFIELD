@@ -13,7 +13,6 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     [SerializeField, Range(1, 4)] private int aiDepth = 2;
     [SerializeField] private float squareSize = 1f;
     private readonly ChessPosition position = new ChessPosition();
-    private readonly ChessAi ai = new ChessAi();
     private readonly GameObject[] pieceViews = new GameObject[64];
     private readonly Renderer[] tileRenderers = new Renderer[64];
     private readonly Material[] originalTileMaterials = new Material[64];
@@ -55,6 +54,8 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void HandleBoardInput(Vector2 screen)
     {
+        float guiY = Screen.height - screen.y;
+        if (guiY < 105f || guiY > Screen.height - 90f || (screen.x > Screen.width - 205f && guiY > 100f)) return;
         Ray ray = gameCamera.ScreenPointToRay(screen);
         if (!Physics.Raycast(ray, out RaycastHit hit, 100f)) return;
         int square = hit.collider.GetComponent<BoardSquare>()?.Index ?? hit.collider.GetComponentInParent<BoardPiece>()?.Index ?? -1;
