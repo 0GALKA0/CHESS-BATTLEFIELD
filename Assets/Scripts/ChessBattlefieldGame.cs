@@ -55,7 +55,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private void HandleBoardInput(Vector2 screen)
     {
         float guiY = Screen.height - screen.y;
-        if (guiY < 105f || guiY > Screen.height - 90f || (screen.x > Screen.width - 205f && guiY > 100f)) return;
+        if (guiY < 105f || guiY > Screen.height - 90f || (Screen.width > Screen.height && screen.x > Screen.width - 205f && guiY > 100f)) return;
         Ray ray = gameCamera.ScreenPointToRay(screen);
         if (!Physics.Raycast(ray, out RaycastHit hit, 100f)) return;
         int square = hit.collider.GetComponent<BoardSquare>()?.Index ?? hit.collider.GetComponentInParent<BoardPiece>()?.Index ?? -1;
@@ -221,9 +221,9 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private void CreateCamera()
     {
         gameCamera = Camera.main; if (gameCamera == null) { var go = new GameObject("Main Camera"); go.tag = "MainCamera"; gameCamera = go.AddComponent<Camera>(); }
-        gameCamera.fieldOfView = 42f; UpdateCamera();
+        UpdateCamera();
     }
-    private void UpdateCamera() { if (gameCamera == null) return; gameCamera.transform.position = cameraTarget + new Vector3(0, cameraDistance * .78f, -cameraDistance * .62f); gameCamera.transform.LookAt(cameraTarget); }
+    private void UpdateCamera() { if (gameCamera == null) return; float aspect = Mathf.Max(.4f, (float)Screen.width / Screen.height); float horizontalFov = 48f; gameCamera.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(horizontalFov * .5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg; gameCamera.transform.position = cameraTarget + new Vector3(0, cameraDistance * .78f, -cameraDistance * .62f); gameCamera.transform.LookAt(cameraTarget); }
     private void CreateLighting()
     {
         var lightGo = new GameObject("Battlefield Key Light"); var light = lightGo.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.45f; lightGo.transform.rotation = Quaternion.Euler(48, -32, 0);
@@ -256,7 +256,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         if (GUI.Button(new Rect(346, h - 66, 125, 38), "СЛОЖНОСТЬ: " + aiDepth)) aiDepth = aiDepth % 4 + 1;
         GUI.Label(new Rect(490, h - 60, 400, 28), "Выберите фигуру, затем клетку для хода.");
         if (gameOver && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "СЫГРАТЬ ЕЩЁ")) ResetGame();
-        if (moveLog.Count > 0 && w > 800) { GUI.color = new Color(.025f, .035f, .055f, .88f); GUI.Box(new Rect(w - 190, 110, 170, h - 210), GUIContent.none); GUI.color = Color.white; logScroll = GUI.BeginScrollView(new Rect(w - 182, 118, 154, h - 226), logScroll, new Rect(0, 0, 140, moveLog.Count * 23)); for (int i = 0; i < moveLog.Count; i++) GUI.Label(new Rect(4, i * 23, 135, 22), moveLog[i]); GUI.EndScrollView(); }
+        if (moveLog.Count > 0 && w > 800 && Screen.width > Screen.height) { GUI.color = new Color(.025f, .035f, .055f, .88f); GUI.Box(new Rect(w - 190, 110, 170, h - 210), GUIContent.none); GUI.color = Color.white; logScroll = GUI.BeginScrollView(new Rect(w - 182, 118, 154, h - 226), logScroll, new Rect(0, 0, 140, moveLog.Count * 23)); for (int i = 0; i < moveLog.Count; i++) GUI.Label(new Rect(4, i * 23, 135, 22), moveLog[i]); GUI.EndScrollView(); }
     }
     private void ResetGame()
     {
