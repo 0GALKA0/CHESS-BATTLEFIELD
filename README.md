@@ -2,10 +2,10 @@
 
 A cross-platform 3D chess game project for Unity 6, targeting Android and Windows.
 
-## Current implementation
+## Cover artwork\n\n![CHESS: BATTLEFIELD cover](Assets/Art/CHESS_BATTLEFIELD_COVER.svg)\n\n## Current implementation
 
 - Runtime-generated 3D board and procedural chess-piece meshes, soft directional shadows and three selectable arena palettes (dark, castle, snow).
-- A generated, rigged dark-fantasy knight champion is fetched during the Android build and imported through Unity glTFast. Captures spawn attacker and defender fighters with procedural bone animation: separate attack profiles for pawn, rook, knight, bishop, queen and king, plus hit reactions, camera framing, impact rings and rank-specific particle bursts.
+- Twelve faction-specific 3D chess figures (Pawn, Rook, Knight, Bishop, Queen and King for Ivory and Obsidian) are generated from the editable Blender source and imported as Unity prefabs. Every board figure has a subtle idle animation and its own move path; captures stage two rigged dark-fantasy fighters with six rank-specific attacks, defeat reactions, camera framing, shockwaves and sparks. A branded cover is included and converted into the Android app icon during packaging.
 - Blender generator that exports 12 separate centered faction FBX meshes (six piece types per side) plus an editable `.blend` source; actual Blender export still needs an installed Blender run.
 - Orthodox move validation in a standalone C# rules engine: check, checkmate, stalemate, castling, en-passant, promotion and 50-move draw claims, 75-move automatic draw and fivefold repetition draw.
 - Local alpha-beta AI with move ordering and a capture quiescence search; four selectable search-depth presets.
@@ -18,7 +18,7 @@ See [Docs/ROADMAP.md](Docs/ROADMAP.md) for the full staged plan and [Docs/BUILD_
 
 ## Build APK / Windows
 
-A manual GitHub Actions workflow is now provided at **Actions → Build CHESS BATTLEFIELD**. Before running it, add a valid Unity Personal/Pro license file as a repository Actions secret named `UNITY_LICENSE` (Repository → Settings → Secrets and variables → Actions). Select Android to produce `CHESS-BATTLEFIELD.apk`, Windows for the desktop build, or Both. The workflow uploads the finished build as a downloadable Actions artifact. The APK is not present until this workflow completes successfully; a configured Unity license and the Android build modules are required.
+A manual GitHub Actions workflow is provided at **Actions → Build CHESS BATTLEFIELD Android package**. Before running it, add a valid Unity Personal/Pro license file as a repository Actions secret named `UNITY_LICENSE` (Repository → Settings → Secrets and variables → Actions). Run the workflow, wait for a green check, then open its run → Artifacts → `CHESS-BATTLEFIELD-Android-ZIP`. That ZIP contains the APK, the cover image and the app icon. The APK is not present until this workflow completes successfully; a configured Unity license and Android build modules are required.
 
 For a local build, open Unity 6 and use **CHESS BATTLEFIELD → Build Android APK** or **Build Windows x64**.
 
@@ -48,4 +48,4 @@ The suite compiles the rules engine, AI, runtime controller and Editor scene boo
 
 ## Honest scope
 
-This remains an early playable foundation, not a finished commercial game. Combat currently reuses one rigged knight champion model for both factions (re-tinted), with six procedural attack styles; it does not yet have six distinct hero models, handcrafted motion-capture clips, or fully polished cinematic camera/audio/VFX. The actual GLB import and animations still need an in-Unity visual playtest. Online multiplayer, accounts, rankings, cloud saves, tutorials, PGN analysis and a verified packaged APK are not complete. The local AI is a compact built-in search engine, not Stockfish. Those features remain planned milestones. A Unity Editor and Android toolchain are required to produce and validate distributable builds; this repository does not claim that APK/EXE files have already been built.
+This is still an in-development game. The six chess-piece shapes are procedurally authored in Blender and exported for both factions; the Unity import, visual quality, scale and combat sequence must still be verified in an actual Unity Android build. Combat uses a shared rigged knight champion for the animated fighters, with rank-specific procedural attacks. Online multiplayer, accounts, rankings and cloud saves remain future milestones. The local AI is a compact built-in search engine, not Stockfish. No APK is claimed until the GitHub Actions build has completed successfully and the package has been tested on a device.
