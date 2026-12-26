@@ -391,7 +391,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private void UndoMove()
     {
         StopAllCoroutines(); busy = false; promotionPending = false;
-        int plies = playAgainstAI ? 2 : 1;
+        int plies = playAgainstAI && moveLog.Count > 0 && moveLog[moveLog.Count - 1].StartsWith("Чёрные: ") ? 2 : 1;
         if (positionHistory.Count <= 1) return;
         for (int i = 0; i < plies && positionHistory.Count > 1; i++)
         {
