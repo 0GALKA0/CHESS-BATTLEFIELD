@@ -166,7 +166,7 @@ func _play_move(m:Dictionary):
         _ai_turn()
 
 func _san_stub(m):
-    return "abcdefgh"[m.from%8]+str(8-m.from/8)+"–"+"abcdefgh"[m.to%8]+str(8-m.to/8)
+    return "abcdefgh"[m.from%8]+str(8-int(m.from/8))+"–"+"abcdefgh"[m.to%8]+str(8-int(m.to/8))
 
 func _ai_turn():
     thinking=true; _refresh()
