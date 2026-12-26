@@ -174,7 +174,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private void UpdateStatus()
     {
         if (position.IsCheckmate()) { gameOver = true; status = position.Turn == Side.White ? "МАТ — ПОБЕДИЛИ ЧЁРНЫЕ" : "МАТ — ПОБЕДИЛИ БЕЛЫЕ"; }
-        else if (position.IsStalemate() || position.IsDrawByFiftyMoveRule() || position.IsInsufficientMaterial() || (repetition.TryGetValue(position.RepetitionKey(), out int repetitions) && repetitions >= 3)) { gameOver = true; status = "НИЧЬЯ"; }
+        else if (position.IsStalemate() || position.IsDrawBySeventyFiveMoveRule() || position.IsInsufficientMaterial() || (repetition.TryGetValue(position.RepetitionKey(), out int repetitions) && repetitions >= 5)) { gameOver = true; status = "НИЧЬЯ"; }
         else status = (position.Turn == Side.White ? "ХОД БЕЛЫХ" : "ХОД ЧЁРНЫХ") + (position.IsInCheck(position.Turn) ? "  •  ШАХ" : "");
     }
 
@@ -306,6 +306,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         if (GUI.Button(new Rect(346, h - 66, 125, 38), "СЛОЖНОСТЬ: " + aiDepth)) aiDepth = aiDepth % 4 + 1;
         if (GUI.Button(new Rect(482, h - 66, 110, 38), "ОТМЕНИТЬ")) UndoMove();
         GUI.Label(new Rect(605, h - 60, 330, 28), "Выберите фигуру, затем клетку для хода.");
+        if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "ЗАЯВИТЬ НИЧЬЮ")) ClaimDraw();
         if (gameOver && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "СЫГРАТЬ ЕЩЁ")) ResetGame();
         if (moveLog.Count > 0 && w > 800 && Screen.width > Screen.height) { GUI.color = new Color(.025f, .035f, .055f, .88f); GUI.Box(new Rect(w - 190, 110, 170, h - 210), GUIContent.none); GUI.color = Color.white; logScroll = GUI.BeginScrollView(new Rect(w - 182, 118, 154, h - 226), logScroll, new Rect(0, 0, 140, moveLog.Count * 23)); for (int i = 0; i < moveLog.Count; i++) GUI.Label(new Rect(4, i * 23, 135, 22), moveLog[i]); GUI.EndScrollView(); }
         if (promotionPending)
@@ -342,6 +343,17 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         selectedSquare = -1; selectedMoves.Clear(); gameOver = false; ClearMarkers();
         for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
         CreatePieces(); UpdateStatus();
+    }
+
+    private bool CanClaimDraw()
+    {
+        return position.IsDrawByFiftyMoveRule() || (repetition.TryGetValue(position.RepetitionKey(), out int count) && count >= 3);
+    }
+
+    private void ClaimDraw()
+    {
+        if (!CanClaimDraw() || gameOver) return;
+        gameOver = true; busy = false; status = "НИЧЬЯ — ПРЕТЕНЗИЯ ПРИНЯТА"; ClearSelection();
     }
 
     private void ResetGame()
