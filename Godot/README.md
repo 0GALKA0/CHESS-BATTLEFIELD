@@ -12,3 +12,16 @@ Install Godot export templates and Android export prerequisites (Android SDK, JD
 
 ## Current prototype scope
 Procedural 3D board and pieces, legal move selection, core move rules, local minimax opponent, three arena looks, capture impact and Bishop sniper tracer. This is a migration baseline; do not treat it as a feature-complete replacement until the full Unity feature set has been ported and tested.
+
+
+## Latest development update
+
+- Six distinct procedural idle motion profiles are implemented (Pawn, Knight, Bishop sniper, Rook, Queen, King).
+- Six distinct procedural capture attack profiles are implemented, including the Knight leap, Rook slam, Queen sweep, King lunge, and Bishop aim/recoil.
+- Capture targets now receive a fall/defeat reaction; Bishop captures add a visible tracer shot.
+- Normal piece movement and castling rook movement animate before the board refresh.
+- Selected-square and legal-destination markers are shown.
+- Knight, Rook, Queen and King silhouettes have additional 3D geometry; Bishop retains its rifle and scope.
+- Castle, Dark and Snow palettes now change board tile colors and arena pillars.
+
+**Verification warning:** these changes have been committed, but this environment has not run the Godot editor or Android exporter. Treat the build as unverified until the GitHub Actions workflow completes successfully and the APK is installed and tested on a device. The current rules smoke test is a starting-position / e2-e4 regression check, not a complete chess-rules certification.
