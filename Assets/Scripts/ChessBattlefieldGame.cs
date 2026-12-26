@@ -142,8 +142,8 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             pieceViews[to] = attacker; pieceViews[from] = null;
             attacker.GetComponent<BoardPiece>().Index = to;
             attacker.transform.position = SquarePosition(to);
-            if (System.Math.Abs(movingPiece) == 6 && System.Math.Abs(to - from) == 2) MoveCastleRook(from, to);
-            if (move.Promotion != PieceKind.None) { Destroy(attacker); pieceViews[to] = CreatePieceView(position[to], to); }
+            if (System.Math.Abs(movingPiece) == 6 && System.Math.Abs(to - from) == 2) yield return StartCoroutine(AnimateCastleRook(from, to));
+            if (move.Promotion != PieceKind.None) { Destroy(attacker); pieceViews[to] = CreatePieceView(position[to], to); yield return StartCoroutine(AnimatePromotion(pieceViews[to], position[to])); }
             moveLog.Add((movingSide == Side.White ? "Белые: " : "Чёрные: ") + san);
         }
         if (made) RecordPosition();
@@ -178,7 +178,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             string san = ChessNotation.ToSan(position, move);
             position.TryMakeMove(move); mover.GetComponent<BoardPiece>().Index = to; mover.transform.position = SquarePosition(to);
             if (System.Math.Abs(movingPiece) == 6 && System.Math.Abs(to - from) == 2) MoveCastleRook(from, to);
-            if (move.Promotion != PieceKind.None) { Destroy(mover); pieceViews[to] = CreatePieceView(position[to], to); }
+            if (move.Promotion != PieceKind.None) { Destroy(mover); pieceViews[to] = CreatePieceView(position[to], to); yield return StartCoroutine(AnimatePromotion(pieceViews[to], position[to])); }
             moveLog.Add("Чёрные: " + san);
         }
         RecordPosition(); UpdateStatus(); SaveGame(); busy = false;
@@ -366,12 +366,37 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         Destroy(burstMaterial);
     }
 
-    private void MoveCastleRook(int kingFrom, int kingTo)
+    private IEnumerator AnimateCastleRook(int kingFrom, int kingTo)
     {
         int rookFrom = kingTo > kingFrom ? kingFrom + 3 : kingFrom - 4;
         int rookTo = kingTo > kingFrom ? kingFrom + 1 : kingFrom - 1;
         GameObject rook = pieceViews[rookFrom]; pieceViews[rookFrom] = null; pieceViews[rookTo] = rook;
-        if (rook != null) { rook.GetComponent<BoardPiece>().Index = rookTo; rook.transform.position = SquarePosition(rookTo); }
+        if (rook != null)
+        {
+            BoardPiece tag = rook.GetComponent<BoardPiece>();
+            if (tag != null) tag.Index = rookTo;
+            yield return StartCoroutine(AnimatePieceTravel(rook, (int)PieceKind.Rook, rookFrom, rookTo));
+        }
+    }
+
+    private IEnumerator AnimatePromotion(GameObject promoted, int piece)
+    {
+        if (promoted == null) yield break;
+        Vector3 fullScale = promoted.transform.localScale;
+        promoted.transform.localScale = Vector3.one * .04f;
+        float elapsed = 0f;
+        while (elapsed < .38f)
+        {
+            elapsed += Time.deltaTime;
+            float p = Mathf.Clamp01(elapsed / .38f);
+            float eased = 1f - (1f - p) * (1f - p);
+            promoted.transform.localScale = fullScale * eased;
+            promoted.transform.rotation = Quaternion.Euler(0f, 240f * (1f - p), 0f);
+            yield return null;
+        }
+        promoted.transform.localScale = fullScale;
+        promoted.transform.rotation = Quaternion.identity;
+        yield return StartCoroutine(CaptureImpact(promoted.transform.position, piece));
     }
 
     private void UpdateStatus()
