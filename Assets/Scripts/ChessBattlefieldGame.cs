@@ -141,7 +141,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             moveLog.Add((movingSide == Side.White ? "Белые: " : "Чёрные: ") + san);
         }
         if (made) RecordPosition();
-        ClearSelection(); UpdateStatus(); busy = false;
+        ClearSelection(); UpdateStatus(); SaveGame(); busy = false;
         if (!gameOver && playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
 
@@ -175,7 +175,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             if (move.Promotion != PieceKind.None) { Destroy(mover); pieceViews[to] = CreatePieceView(position[to], to); }
             moveLog.Add("Чёрные: " + san);
         }
-        RecordPosition(); UpdateStatus(); busy = false;
+        RecordPosition(); UpdateStatus(); SaveGame(); busy = false;
     }
 
     private void RecordPosition()
