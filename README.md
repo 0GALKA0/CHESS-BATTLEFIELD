@@ -18,7 +18,7 @@ See [Docs/ROADMAP.md](Docs/ROADMAP.md) for the full staged plan and [Docs/BUILD_
 
 ## Build APK / Windows
 
-A manual GitHub Actions workflow is provided at **Actions → Build CHESS BATTLEFIELD Android package**. Before running it, add a valid Unity Personal/Pro license file as a repository Actions secret named `UNITY_LICENSE` (Repository → Settings → Secrets and variables → Actions). Run the workflow, wait for a green check, then open its run → Artifacts → `CHESS-BATTLEFIELD-Android-ZIP`. That ZIP contains the APK, the cover image and the app icon. The APK is not present until this workflow completes successfully; a configured Unity license and Android build modules are required.
+A manual GitHub Actions workflow is provided at **Actions → Build CHESS BATTLEFIELD Android package**. Before running it, add a valid Unity Personal/Pro license file as a repository Actions secret named `UNITY_LICENSE` (Repository → Settings → Secrets and variables → Actions). Run the workflow, wait for a green check, then open the repository **Releases** page and download `CHESS-BATTLEFIELD-Android.zip` from the newest `CHESS BATTLEFIELD Android build` release. The ZIP contains the APK, the cover image and the app icon. The same ZIP is also attached to the workflow run as an artifact. The APK is not present until this workflow completes successfully; a configured Unity license and Android build modules are required.
 
 For a local build, open Unity 6 and use **CHESS BATTLEFIELD → Build Android APK** or **Build Windows x64**.
 
