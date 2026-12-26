@@ -19,3 +19,11 @@ Not yet verified:
 - Production character models, rigged combat animations, fully polished arenas, online multiplayer, PGN import/replay, and stronger Stockfish-class analysis.
 
 The stub compile is a source-level guard only; it is not a substitute for importing, playing and building the project in Unity.
+
+
+## Build pipeline added (2026-12-26)
+
+- Added Editor build entry points for Android ARM64 APK and Windows x64.
+- Added manual GitHub Actions workflow `.github/workflows/build.yml` to build either platform or both and upload the resulting `Build/` folder as a downloadable artifact.
+- The workflow requires a valid Unity license file in the repository Actions secret `UNITY_LICENSE`. This secret is not available to the repository integration, so no APK/EXE can be claimed until the repository owner adds it and a run succeeds.
+- No Unity Editor/Android SDK is installed in this development environment; the actual Unity import, scene playtest, and device performance checks remain unverified.
