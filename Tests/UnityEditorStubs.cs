@@ -6,6 +6,18 @@ namespace UnityEditor
  public static class EditorApplication{public static Action delayCall;}
  public sealed class EditorBuildSettingsScene{public EditorBuildSettingsScene(string path,bool enabled){}}
  public static class EditorBuildSettings{public static EditorBuildSettingsScene[] scenes;}
+ public enum ImportAssetOptions{ForceSynchronousImport}
+ public static class AssetDatabase{public static void Refresh(ImportAssetOptions options){}public static T LoadAssetAtPath<T>(string path) where T:class=>null;public static void SaveAssets(){}}
+ public static class PrefabUtility{public static UnityEngine.Object InstantiatePrefab(UnityEngine.Object asset)=>asset;public static UnityEngine.GameObject SaveAsPrefabAsset(UnityEngine.GameObject root,string path)=>root;}
+ public enum UIOrientation{AutoRotation}
+ public enum AndroidArchitecture{ARM64}
+ public enum AndroidSdkVersions{AndroidApiLevel26}
+ public sealed class AndroidPlayerSettings{public AndroidArchitecture targetArchitectures;public AndroidSdkVersions minSdkVersion;}
+ public static class PlayerSettings{public static string companyName,productName,applicationIdentifier;public static UIOrientation defaultInterfaceOrientation;public static AndroidPlayerSettings Android=new AndroidPlayerSettings();}
+ public enum BuildTarget{Android,StandaloneWindows64}
+ public enum BuildOptions{None}
+ public sealed class BuildPlayerOptions{public string[] scenes;public string locationPathName;public BuildTarget target;public BuildOptions options;}
+ public static class BuildPipeline{public static UnityEditor.Build.Reporting.BuildReport BuildPlayer(BuildPlayerOptions options)=>new UnityEditor.Build.Reporting.BuildReport();}
 }
 namespace UnityEditor.SceneManagement
 {
