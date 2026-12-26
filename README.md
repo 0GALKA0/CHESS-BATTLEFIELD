@@ -25,7 +25,7 @@ See [Docs/ROADMAP.md](Docs/ROADMAP.md) for the full staged plan and [Docs/BUILD_
 
 ## Controls
 
-- Tap/click a piece, then tap/click a highlighted destination.
+- Tap/click a piece, then tap/click a highlighted destination; choose a piece when a pawn promotes.
 - Bottom controls start a new match, switch between AI/local play and change AI search depth.
 - Right-mouse drag or two-finger drag rotates the camera; mouse wheel / pinch zooms.
 
@@ -37,7 +37,7 @@ Run with .NET 8:
 dotnet run --project Tests/ChessBattlefield.CoreTests.csproj --configuration Release
 ```
 
-The suite checks standard perft counts for the initial position and Kiwipete, an endgame position, pins, castling restrictions, en-passant legality, promotion, checkmate, stalemate, FEN serialization and AI legal-move output.
+The suite compiles the rules engine, AI, runtime controller and Editor scene bootstrap against compile-time Unity API stubs, then runs 34 assertions covering standard perft positions, pins, castling restrictions, en-passant legality, promotion, checkmate, stalemate, FEN serialization and AI legal-move output. This does not replace testing inside the actual Unity Editor.
 
 ## Honest scope
 
