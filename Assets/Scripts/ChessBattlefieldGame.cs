@@ -347,6 +347,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private bool CanClaimDraw()
     {
+        if (playAgainstAI && position.Turn != Side.White) return false;
         return position.IsDrawByFiftyMoveRule() || (repetition.TryGetValue(position.RepetitionKey(), out int count) && count >= 3);
     }
 
