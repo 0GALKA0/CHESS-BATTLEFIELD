@@ -113,10 +113,8 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             // A short cinematic capture beat; later art passes replace primitive pieces with rigged fighters.
             Vector3 savedCameraTarget = cameraTarget; float savedCameraDistance = cameraDistance;
             cameraTarget = (SquarePosition(from) + SquarePosition(to)) * .5f; cameraDistance = Mathf.Min(cameraDistance, 9f); UpdateCamera();
-            Vector3 start = attacker.transform.position, target = SquarePosition(to) + Vector3.up * 0.5f;
             if (victim != null) victim.transform.localScale *= 0.9f;
-            float t = 0f;
-            while (t < 0.22f) { t += Time.deltaTime; attacker.transform.position = Vector3.Lerp(start, target, Mathf.Clamp01(t / 0.22f)); yield return null; }
+            yield return StartCoroutine(CaptureLunge(attacker, movingPiece, from, to));
             yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
             Destroy(victim); pieceViews[capturedSquare] = null;
             cameraTarget = savedCameraTarget; cameraDistance = savedCameraDistance; UpdateCamera();
@@ -153,9 +151,8 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             {
                 Vector3 savedTarget = cameraTarget; float savedDistance = cameraDistance;
                 cameraTarget = (SquarePosition(from) + SquarePosition(to)) * .5f; cameraDistance = Mathf.Min(cameraDistance, 9f); UpdateCamera();
-                Vector3 start = mover.transform.position, target = SquarePosition(to) + Vector3.up * .5f;
-                victim.transform.localScale *= .9f; float t = 0f;
-                while (t < .22f) { t += Time.deltaTime; mover.transform.position = Vector3.Lerp(start, target, Mathf.Clamp01(t / .22f)); yield return null; }
+                victim.transform.localScale *= .9f;
+                yield return StartCoroutine(CaptureLunge(mover, movingPiece, from, to));
                 yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
                 Destroy(victim); cameraTarget = savedTarget; cameraDistance = savedDistance; UpdateCamera();
             }
@@ -173,6 +170,28 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     {
         string fen = position.ToFen(); positionHistory.Add(fen);
         string key = position.RepetitionKey(); repetition[key] = repetition.TryGetValue(key, out int count) ? count + 1 : 1;
+    }
+
+    private IEnumerator CaptureLunge(GameObject attacker, int movingPiece, int from, int to)
+    {
+        int kind = System.Math.Abs(movingPiece);
+        float duration = kind == 4 ? .28f : kind == 5 ? .17f : kind == 2 ? .24f : .21f;
+        float arc = kind == 2 ? .62f : kind == 6 ? .18f : kind == 4 ? .06f : .12f;
+        float tilt = kind == 4 ? -7f : kind == 5 ? 13f : kind == 2 ? -18f : 5f;
+        Vector3 start = attacker.transform.position, target = SquarePosition(to) + Vector3.up * .5f;
+        float elapsed = 0f;
+        while (elapsed < duration)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / duration);
+            Vector3 position = Vector3.Lerp(start, target, t);
+            position.y += arc * (float)System.Math.Sin(t * System.Math.PI);
+            attacker.transform.position = position;
+            attacker.transform.localRotation = Quaternion.Euler(tilt * (1f - t), 0f, 0f);
+            yield return null;
+        }
+        attacker.transform.position = target;
+        attacker.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
     }
 
     private IEnumerator CaptureImpact(Vector3 point)
