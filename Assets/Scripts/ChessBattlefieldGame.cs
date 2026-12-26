@@ -586,5 +586,3 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     }
 }
 
-public sealed class BoardSquare : MonoBehaviour { public int Index; }
-public sealed class BoardPiece : MonoBehaviour { public int Index; }
