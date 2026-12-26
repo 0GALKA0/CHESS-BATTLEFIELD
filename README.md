@@ -26,7 +26,7 @@ See [Docs/ROADMAP.md](Docs/ROADMAP.md) for the full staged plan and [Docs/BUILD_
 ## Controls
 
 - Tap/click a piece, then tap/click a highlighted destination; choose a piece when a pawn promotes.
-- Bottom controls start a new match, switch between AI/local play and change AI search depth.
+- Bottom controls start a new match, undo the last turn (one move locally / the player's move plus AI reply), switch between AI/local play and change AI search depth.
 - Right-mouse drag or two-finger drag rotates the camera; mouse wheel / pinch zooms.
 
 ## Automated tests
