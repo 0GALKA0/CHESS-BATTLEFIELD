@@ -218,13 +218,62 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         BattleWarriorAnimator defendAnimation = defenderWarrior.GetComponent<BattleWarriorAnimator>();
         if (defendAnimation == null) defendAnimation = defenderWarrior.AddComponent<BattleWarriorAnimator>();
 
-        Coroutine attack = StartCoroutine(attackAnimation.PlayAttack(System.Math.Abs(movingPiece)));
-        Coroutine defend = StartCoroutine(defendAnimation.PlayDefeat((defendPosition - attackPosition).normalized));
-        yield return attack;
-        yield return defend;
+        int attackKind = System.Math.Abs(movingPiece);
+        Coroutine attack = StartCoroutine(attackAnimation.PlayAttack(attackKind));
+        if (attackKind == 3)
+        {
+            // The bishop is a sniper: hold aim first, then the tracer and target reaction happen together.
+            float aimWait = 0f;
+            while (aimWait < .70f) { aimWait += Time.deltaTime; yield return null; }
+            yield return StartCoroutine(PlaySniperTracer(attackPosition + Vector3.up * .86f, defendPosition + Vector3.up * .72f));
+            Coroutine sniperDefeat = StartCoroutine(defendAnimation.PlayDefeat((defendPosition - attackPosition).normalized));
+            yield return attack;
+            yield return sniperDefeat;
+        }
+        else
+        {
+            Coroutine defend = StartCoroutine(defendAnimation.PlayDefeat((defendPosition - attackPosition).normalized));
+            yield return attack;
+            yield return defend;
+        }
         yield return StartCoroutine(CaptureImpact(SquarePosition(to), movingPiece));
         Destroy(attackerWarrior);
         Destroy(defenderWarrior);
+    }
+
+    private IEnumerator PlaySniperTracer(Vector3 start, Vector3 end)
+    {
+        Material tracerMat = new Material(Shader.Find("Standard"));
+        tracerMat.color = new Color(1f, .72f, .22f);
+        GameObject muzzle = CreatePrimitive(null, PrimitiveType.Sphere, start, Vector3.one * .18f, tracerMat);
+        float elapsed = 0f;
+        while (elapsed < .12f)
+        {
+            elapsed += Time.deltaTime;
+            float p = Mathf.Clamp01(elapsed / .12f);
+            muzzle.transform.localScale = Vector3.one * (.18f * (1f - p));
+            yield return null;
+        }
+        Destroy(muzzle);
+        GameObject[] streak = new GameObject[5];
+        for (int i = 0; i < streak.Length; i++)
+            streak[i] = CreatePrimitive(null, PrimitiveType.Sphere, start, Vector3.one * (i == 0 ? .075f : .045f), tracerMat);
+        elapsed = 0f;
+        while (elapsed < .16f)
+        {
+            elapsed += Time.deltaTime;
+            float p = Mathf.Clamp01(elapsed / .16f);
+            for (int i = 0; i < streak.Length; i++)
+            {
+                float offset = i * .075f;
+                float q = Mathf.Clamp01(p - offset);
+                streak[i].transform.position = Vector3.Lerp(start, end, q);
+                streak[i].transform.localScale = Vector3.one * ((i == 0 ? .075f : .045f) * (1f - q * .55f));
+            }
+            yield return null;
+        }
+        for (int i = 0; i < streak.Length; i++) Destroy(streak[i]);
+        Destroy(tracerMat);
     }
 
     private void TintWarrior(GameObject warrior, bool white)
@@ -336,7 +385,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private IEnumerator CaptureImpact(Vector3 point, int movingPiece)
     {
         int kind = System.Math.Abs(movingPiece);
-        Color burstColor = kind == 3 ? new Color(.48f, .28f, .95f) :
+        Color burstColor = kind == 3 ? new Color(1f, .58f, .16f) :
                            kind == 2 ? new Color(.25f, .78f, 1f) :
                            kind == 4 ? new Color(1f, .42f, .12f) :
                            kind == 5 ? new Color(1f, .76f, .22f) :
@@ -355,7 +404,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             for (int i = 0; i < sparks.Length; i++)
             {
                 float angle = i * .785398f + t * (kind == 5 ? 2.2f : 1.1f);
-                float radius = .12f + t * (kind == 4 ? .82f : .62f);
+                float radius = .12f + t * (kind == 3 ? .95f : kind == 4 ? .82f : .62f);
                 sparks[i].transform.position = point + new Vector3((float)System.Math.Cos(angle) * radius, .12f + t * .55f, (float)System.Math.Sin(angle) * radius);
                 sparks[i].transform.localScale = Vector3.one * (.09f * (1f - t * .78f));
             }
