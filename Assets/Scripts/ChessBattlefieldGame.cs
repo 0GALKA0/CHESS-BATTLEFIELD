@@ -53,7 +53,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         bool restored = LoadSavedGame();
         ApplyArenaTheme(); CreateArena(); CreatePieces();
         if (!restored) { RecordPosition(); UpdateStatus(); }
-        else if (gameOver && gameResult == "1/2-1/2") status = "НИЧЬЯ — ПРЕТЕНЗИЯ ПРИНЯТА";
+        else if (gameOver) { if (string.IsNullOrEmpty(status)) UpdateStatus(); }
         else UpdateStatus();
         if (!gameOver && playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
@@ -539,6 +539,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         PlayerPrefs.SetInt(SavePrefix + "arena", arenaIndex);
         PlayerPrefs.SetInt(SavePrefix + "gameOver", gameOver ? 1 : 0);
         PlayerPrefs.SetString(SavePrefix + "result", gameResult);
+        PlayerPrefs.SetString(SavePrefix + "status", status);
         PlayerPrefs.Save();
     }
 
@@ -559,6 +560,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             arenaIndex = Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix + "arena", 0), 0, 2);
             gameOver = PlayerPrefs.GetInt(SavePrefix + "gameOver", 0) == 1;
             gameResult = PlayerPrefs.GetString(SavePrefix + "result", "*");
+            status = PlayerPrefs.GetString(SavePrefix + "status", "");
             repetition.Clear();
             foreach (string fen in positionHistory)
             {
