@@ -363,7 +363,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         GUI.color = new Color(.08f, .11f, .16f, .94f); GUI.Box(new Rect(18, h - 78, w - 36, 60), GUIContent.none); GUI.color = Color.white;
         if (GUI.Button(new Rect(34, h - 66, 145, 38), "НОВАЯ ПАРТИЯ")) ResetGame();
         if (GUI.Button(new Rect(190, h - 66, 145, 38), playAgainstAI ? "РЕЖИМ: ИИ" : "РЕЖИМ: 2 ИГРОКА")) { playAgainstAI = !playAgainstAI; ResetGame(); }
-        if (GUI.Button(new Rect(346, h - 66, 125, 38), "СЛОЖНОСТЬ: " + aiDepth)) aiDepth = aiDepth % 4 + 1;
+        if (GUI.Button(new Rect(346, h - 66, 125, 38), "ИИ: " + DifficultyLabel())) aiDepth = aiDepth % 4 + 1;
         if (GUI.Button(new Rect(482, h - 66, 110, 38), "ОТМЕНИТЬ")) UndoMove();
         if (GUI.Button(new Rect(605, h - 66, 120, 38), "КОПИЯ PGN")) CopyPgn();
         GUI.Label(new Rect(735, h - 60, 225, 28), "Выберите фигуру, затем клетку.");
@@ -404,6 +404,17 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         selectedSquare = -1; selectedMoves.Clear(); gameOver = false; ClearMarkers();
         for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
         CreatePieces(); UpdateStatus();
+    }
+
+    private string DifficultyLabel()
+    {
+        switch (aiDepth)
+        {
+            case 1: return "ЛЁГКИЙ";
+            case 2: return "СРЕДНИЙ";
+            case 3: return "СИЛЬНЫЙ";
+            default: return "ЭКСПЕРТ";
+        }
     }
 
     private void CopyPgn()
