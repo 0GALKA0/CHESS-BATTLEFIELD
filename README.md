@@ -1,1 +1,41 @@
-# CHESS-BATTLEFIELD
+# CHESS: BATTLEFIELD
+
+A cross-platform 3D chess game project for Unity 6, targeting Android and Windows.
+
+## Current implementation
+
+- Runtime-generated 3D board and stylized chess-piece placeholders.
+- Orthodox move validation in a standalone C# rules engine: check, checkmate, stalemate, castling, en-passant, promotion and fifty-move draw.
+- Local alpha-beta AI with move ordering and a capture quiescence search; four selectable search-depth presets.
+- Human vs AI and two-player local modes.
+- Legal-move highlights, move list, match reset and basic capture camera beat.
+- Editor bootstrap creates `Assets/Scenes/Main.unity` and adds it to Build Settings automatically.
+- A .NET 8 regression-test harness and GitHub Actions workflow for chess rules and AI.
+
+## Open in Unity
+
+1. Install Unity Hub and Unity Editor 6.0 (the project version is recorded in `ProjectSettings/ProjectVersion.txt`).
+2. Download this repository as ZIP or clone it, then open the project folder in Unity Hub.
+3. Wait for the editor scripts to generate `Assets/Scenes/Main.unity`.
+4. Open `Assets/Scenes/Main.unity` and press Play.
+5. For Android, install Android Build Support (SDK, NDK and OpenJDK) through Unity Hub. Select Android in Build Profiles. For Windows, select Windows.
+
+## Controls
+
+- Tap/click a piece, then tap/click a highlighted destination.
+- Bottom controls start a new match, switch between AI/local play and change AI search depth.
+- Mouse wheel zooms the camera in the editor/PC build.
+
+## Automated tests
+
+Run with .NET 8:
+
+```bash
+dotnet run --project Tests/ChessBattlefield.CoreTests.csproj --configuration Release
+```
+
+The suite checks the standard opening-position perft counts (20, 400, 8902), opening moves, castling, en-passant, promotion, checkmate, stalemate and AI legal-move output.
+
+## Honest scope
+
+This is an early playable foundation, not a finished commercial game. The current art uses procedural primitive meshes; there are no production rigged fighter models, full combat choreography, arena selection, online multiplayer, accounts, rankings, cloud saves, tutorials, PGN analysis or packaged APK/Windows builds yet. The local AI is a compact built-in search engine, not Stockfish. Those features remain planned milestones. A Unity Editor and Android toolchain are required to produce and validate distributable builds; this repository does not claim that APK/EXE files have already been built.
