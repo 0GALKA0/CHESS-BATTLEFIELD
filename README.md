@@ -1,5 +1,9 @@
 # CHESS: BATTLEFIELD
 
+> **Android engine migration:** the active Android port is now being built in **Godot 4** under [Godot/](Godot/). The former Unity project is retained as a legacy/reference implementation and is no longer the intended Android build path. Godot APK builds are configured in [GitHub Actions](.github/workflows/godot-android.yml). A downloadable APK will appear in [Releases](https://github.com/0GALKA0/CHESS-BATTLEFIELD/releases) only after the Godot export workflow completes successfully.
+
+[Open the Godot project guide](Godot/README.md).
+
 A cross-platform 3D chess game project for Unity 6, targeting Android and Windows.
 
 ## Cover artwork\n\n![CHESS: BATTLEFIELD cover](Assets/Art/CHESS_BATTLEFIELD_COVER.svg)\n\n## Current implementation
