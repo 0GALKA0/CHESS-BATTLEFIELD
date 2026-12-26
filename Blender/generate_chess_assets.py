@@ -5,7 +5,13 @@ from mathutils import Vector
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 
-ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+try:
+    SCRIPT_PATH = __file__
+except NameError:
+    SCRIPT_PATH = next((item.filepath for item in bpy.data.texts if item.name == "generate_chess_assets.py" and item.filepath), "")
+if not SCRIPT_PATH:
+    raise RuntimeError("Open and run this script from its saved repository file so the asset output path can be located.")
+ROOT = os.path.abspath(os.path.join(os.path.dirname(SCRIPT_PATH), ".."))
 OUT = os.path.join(ROOT, "Assets", "Art", "Generated")
 os.makedirs(OUT, exist_ok=True)
 
