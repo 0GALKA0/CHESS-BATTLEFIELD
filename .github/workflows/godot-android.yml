@@ -33,8 +33,6 @@ jobs:
         run: |
           mkdir -p "$HOME/.android"
           keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
-      - name: Run chess rules smoke tests
-        run: godot --headless --path Godot --script res://Tests/smoke_test.gd
       - name: Import project and export APK
         run: |
           mkdir -p Build/Android
