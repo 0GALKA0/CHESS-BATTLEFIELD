@@ -11,7 +11,7 @@ namespace UnityEngine
  [AttributeUsage(AttributeTargets.Method)] public sealed class RuntimeInitializeOnLoadMethodAttribute:Attribute{public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t){}}
  public class Object { public string name; public static void Destroy(Object value){} public static void DestroyImmediate(Object value){} public static T Instantiate<T>(T original, Vector3 position, Quaternion rotation) where T:Object=>original; public static T Instantiate<T>(T original) where T:Object=>original; public static T FindObjectOfType<T>() where T:class=>null; }
  public class Component:Object { public GameObject gameObject{get;internal set;} public Transform transform=>gameObject.transform; public T GetComponent<T>() where T:class=>gameObject.GetComponent<T>(); public T GetComponentInParent<T>() where T:class=>gameObject.GetComponentInParent<T>(); public T[] GetComponentsInChildren<T>(bool includeInactive=false) where T:class=>Array.Empty<T>(); }
- public class Behaviour:Component{}
+ public class Behaviour:Component{public bool enabled=true;}
  public class MonoBehaviour:Behaviour { protected Coroutine StartCoroutine(IEnumerator r)=>new Coroutine(); protected void StopAllCoroutines(){} }
  public sealed class Coroutine{}
  public class GameObject:Object {
@@ -41,8 +41,8 @@ namespace UnityEngine
  public enum LightType{Directional,Point,Spot,Area} public enum LightShadows{None,Hard,Soft} public class Light:Behaviour{public LightType type;public float intensity;public Color color;public LightShadows shadows;public float shadowStrength;}
  public static class Debug{public static void Log(object message){}}
  public static class RenderSettings{public static Color ambientLight,fogColor;public static bool fog;public static float fogDensity;}
- public static class Screen{public static int width=1280,height=720;} public static class Time{public static float deltaTime=.016f;}
- public class WaitForSeconds{public WaitForSeconds(float s){}}
+ public static class Screen{public static int width=1280,height=720;} public static class Time{public static float deltaTime=.016f;public static float time;}
+ public class Texture2D:Object{} public class WaitForSeconds{public WaitForSeconds(float s){}}
  public struct Rect{public Rect(float x,float y,float w,float h){}}
  public struct Matrix4x4{public static Matrix4x4 TRS(Vector3 p,Quaternion q,Vector3 s)=>new Matrix4x4();}
  public enum FontStyle{Normal,Bold,Italic} public enum TextAnchor{MiddleLeft,MiddleRight}
