@@ -35,6 +35,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private bool promotionPending;
     private int promotionFrom, promotionTo;
     private Vector2 logScroll;
+    private bool showMoveLog;
     private Vector3 cameraTarget = Vector3.zero;
     private float cameraDistance = 11f;
     private float cameraYaw;
@@ -433,8 +434,17 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         GUIStyle state = new GUIStyle(GUI.skin.label) { fontSize = compact ? 14 : 17, fontStyle = FontStyle.Bold, alignment = compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight, normal = { textColor = Color.white } };
         if (compact)
         {
-            GUI.Label(new Rect(28, 55, w - 56, 28), status, state);
+            GUI.Label(new Rect(28, 55, w - 190, 28), status, state);
             if (GUI.Button(new Rect(w - 154, 22, 126, 34), ArenaLabel())) NextArena();
+            if (GUI.Button(new Rect(w - 154, 57, 126, 28), showMoveLog ? "СКРЫТЬ ХОДЫ" : "ХОДЫ")) showMoveLog = !showMoveLog;
+            if (showMoveLog && moveLog.Count > 0)
+            {
+                float panelHeight = Mathf.Min(300f, h - 250f);
+                GUI.color = new Color(.025f, .035f, .055f, .96f); GUI.Box(new Rect(24, 100, w - 48, panelHeight), GUIContent.none); GUI.color = Color.white;
+                logScroll = GUI.BeginScrollView(new Rect(34, 108, w - 68, panelHeight - 16), logScroll, new Rect(0, 0, w - 92, Mathf.Max(panelHeight - 24, moveLog.Count * 24f)));
+                for (int i = 0; i < moveLog.Count; i++) GUI.Label(new Rect(6, i * 24, w - 110, 22), moveLog[i]);
+                GUI.EndScrollView();
+            }
             GUI.color = new Color(.08f, .11f, .16f, .96f); GUI.Box(new Rect(18, h - 112, w - 36, 94), GUIContent.none); GUI.color = Color.white;
             float bw = (w - 68f) / 3f, y1 = h - 103f, y2 = h - 57f;
             if (GUI.Button(new Rect(26, y1, bw, 38), "НОВАЯ")) ResetGame();
