@@ -20,8 +20,10 @@
 - [ ] Rigged fighter variants and bespoke idle / move / capture animations
 - [ ] Cinematic camera cuts, hit reactions, particles and sound
 - [x] Three selectable arena palettes: castle, dark arena and snow kingdom
-- [ ] Distinct geometry, props and lighting layouts for each production arena
-- [ ] Menus, settings, save/load, move clocks and promotion picker
+- [x] Distinct procedural landmarks for castle and snow arena themes
+- [ ] Full production arena layouts, unique props and environmental art
+- [x] Promotion picker for queen, rook, bishop and knight
+- [ ] Main menus, settings, save/load and move clocks
 
 ## Milestone 3 — stronger chess and analysis
 - [ ] Integrate and validate a stronger UCI chess engine (Stockfish candidate)
