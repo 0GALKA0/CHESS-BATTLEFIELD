@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.Threading.Tasks;
 using ChessBattlefield.Core;
 using ChessBattlefield.AI;
 using UnityEngine;
@@ -18,6 +19,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private readonly Material[] originalTileMaterials = new Material[64];
     private readonly List<GameObject> markers = new List<GameObject>();
     private readonly List<string> moveLog = new List<string>();
+    private readonly Dictionary<string, int> repetition = new Dictionary<string, int>();
     private Camera gameCamera;
     private Material lightMat, darkMat, whiteMat, blackMat, goldMat, moveMat, captureMat;
     private int selectedSquare = -1;
@@ -38,7 +40,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void Start()
     {
-        CreateMaterials(); CreateCamera(); CreateBoard(); CreateLighting(); CreatePieces(); UpdateStatus();
+        CreateMaterials(); CreateCamera(); CreateBoard(); CreateLighting(); CreatePieces(); RecordPosition(); UpdateStatus();
     }
 
     private void Update()
@@ -98,6 +100,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             if (move.Promotion != PieceKind.None) { Destroy(attacker); pieceViews[to] = CreatePieceView(position[to], to); }
             moveLog.Add((position.Turn == Side.Black ? "Белые: " : "Чёрные: ") + move.ToString());
         }
+        if (made) RecordPosition();
         selectedSquare = -1; selectedMoves.Clear(); ClearMarkers(); UpdateStatus(); busy = false;
         if (!gameOver && playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
@@ -105,7 +108,11 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private IEnumerator ComputerTurn()
     {
         busy = true; status = "КОМПЬЮТЕР ДУМАЕТ…"; yield return new WaitForSeconds(0.35f);
-        ChessMove move = ai.FindBestMove(position, aiDepth);
+        ChessPosition searchPosition = position.Clone(); int searchDepth = aiDepth;
+        var search = Task.Run(() => new ChessAi().FindBestMove(searchPosition, searchDepth));
+        while (!search.IsCompleted) yield return null;
+        if (search.IsFaulted) { status = "ОШИБКА ИИ — НАЖМИТЕ НОВУЮ ПАРТИЮ"; busy = false; yield break; }
+        ChessMove move = search.Result;
         if (position.GetLegalMoves().Contains(move))
         {
             int from = move.From, to = move.To; int movingPiece = position[from]; Side movingSide = position.Turn;
@@ -117,7 +124,12 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             if (move.Promotion != PieceKind.None) { Destroy(mover); pieceViews[to] = CreatePieceView(position[to], to); }
             moveLog.Add("Чёрные: " + move.ToString());
         }
-        UpdateStatus(); busy = false;
+        RecordPosition(); UpdateStatus(); busy = false;
+    }
+
+    private void RecordPosition()
+    {
+        string key = position.RepetitionKey(); repetition[key] = repetition.TryGetValue(key, out int count) ? count + 1 : 1;
     }
 
     private void MoveCastleRook(int kingFrom, int kingTo)
@@ -131,7 +143,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private void UpdateStatus()
     {
         if (position.IsCheckmate()) { gameOver = true; status = position.Turn == Side.White ? "МАТ — ПОБЕДИЛИ ЧЁРНЫЕ" : "МАТ — ПОБЕДИЛИ БЕЛЫЕ"; }
-        else if (position.IsStalemate() || position.IsDrawByFiftyMoveRule() || position.IsInsufficientMaterial()) { gameOver = true; status = "НИЧЬЯ"; }
+        else if (position.IsStalemate() || position.IsDrawByFiftyMoveRule() || position.IsInsufficientMaterial() || (repetition.TryGetValue(position.RepetitionKey(), out int repetitions) && repetitions >= 3)) { gameOver = true; status = "НИЧЬЯ"; }
         else status = (position.Turn == Side.White ? "ХОД БЕЛЫХ" : "ХОД ЧЁРНЫХ") + (position.IsInCheck(position.Turn) ? "  •  ШАХ" : "");
     }
 
@@ -247,9 +259,9 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     }
     private void ResetGame()
     {
-        StopAllCoroutines(); busy = false; gameOver = false; position.SetInitial(); selectedSquare = -1; selectedMoves.Clear(); moveLog.Clear(); ClearMarkers();
+        StopAllCoroutines(); busy = false; gameOver = false; position.SetInitial(); selectedSquare = -1; selectedMoves.Clear(); moveLog.Clear(); repetition.Clear(); ClearMarkers();
         for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
-        CreatePieces(); UpdateStatus(); if (playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
+        CreatePieces(); RecordPosition(); UpdateStatus(); if (playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
 }
 
