@@ -4,12 +4,12 @@ A cross-platform 3D chess game project for Unity 6, targeting Android and Window
 
 ## Current implementation
 
-- Runtime-generated 3D board, ornate procedural piece placeholders and three selectable arena palettes (dark, castle, snow).
+- Runtime-generated 3D board, ornate procedural piece placeholders, soft directional shadows and three selectable arena palettes (dark, castle, snow).
 - Blender generator that exports 12 separate centered faction FBX meshes (six piece types per side) plus an editable `.blend` source; actual Blender export still needs an installed Blender run.
 - Orthodox move validation in a standalone C# rules engine: check, checkmate, stalemate, castling, en-passant, promotion and 50-move draw claims, 75-move automatic draw and fivefold repetition draw.
 - Local alpha-beta AI with move ordering and a capture quiescence search; four selectable search-depth presets.
 - Human vs AI and two-player local modes.
-- Legal-move highlights, SAN move list, one-tap PGN clipboard export, match reset, automatic save/resume and piece-weighted capture animation with camera push.
+- Legal-move highlights, SAN move list, one-tap PGN clipboard export, collapsible phone move history, match reset, automatic save/resume and piece-weighted capture animation with camera push.
 - Editor bootstrap creates `Assets/Scenes/Main.unity` and adds it to Build Settings automatically.
 - A .NET 8 regression-test harness and GitHub Actions workflow for chess rules and AI.
 
