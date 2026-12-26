@@ -19,7 +19,8 @@ jobs:
       - name: Prepare app artwork and combat model
         run: |
           mkdir -p Assets/Art
-          rsvg-convert -w 1600 -h 900 Assets/Art/CHESS_BATTLEFIELD_COVER.svg > Assets/Art/CHESS_BATTLEFIELD_COVER.png\n          convert Assets/Art/CHESS_BATTLEFIELD_COVER.png -resize 512x512^ -gravity center -extent 512x512 Assets/Art/CHESS_BATTLEFIELD_ICON.png
+          rsvg-convert -w 1600 -h 900 Assets/Art/CHESS_BATTLEFIELD_COVER.svg > Assets/Art/CHESS_BATTLEFIELD_COVER.png
+          convert Assets/Art/CHESS_BATTLEFIELD_COVER.png -resize 512x512^ -gravity center -extent 512x512 Assets/Art/CHESS_BATTLEFIELD_ICON.png
           curl --fail --location --retry 3 --output Assets/Art/BattleKnight.glb "https://cdn.creativeclaw.co/u/2f16bc49/3d-models/4ef96bd3-d6a5-44d9-a57e-7d2c54014982.glb"
           test -s Assets/Art/BattleKnight.glb
           test -s Assets/Art/CHESS_BATTLEFIELD_ICON.png
@@ -47,11 +48,12 @@ jobs:
           mkdir -p Build/Android/package
           cp Build/Android/CHESS-BATTLEFIELD.apk Build/Android/package/
           cp Assets/Art/CHESS_BATTLEFIELD_COVER.svg Build/Android/package/
+          cp Assets/Art/CHESS_BATTLEFIELD_COVER.png Build/Android/package/
           cp Assets/Art/CHESS_BATTLEFIELD_ICON.png Build/Android/package/
           cat > Build/Android/package/README.txt <<'EOF'
           CHESS: BATTLEFIELD — Android
           Install CHESS-BATTLEFIELD.apk on an Android device.
-          The SVG cover and PNG app icon are included as artwork.
+          The SVG and PNG cover images and the PNG app icon are included as artwork.
           EOF
           (cd Build/Android/package && zip -9 -r ../CHESS-BATTLEFIELD-Android.zip .)
           test -s Build/Android/CHESS-BATTLEFIELD-Android.zip
