@@ -27,3 +27,13 @@ The stub compile is a source-level guard only; it is not a substitute for import
 - Added manual GitHub Actions workflow `.github/workflows/build.yml` to build either platform or both and upload the resulting `Build/` folder as a downloadable artifact.
 - The workflow requires a valid Unity license file in the repository Actions secret `UNITY_LICENSE`. This secret is not available to the repository integration, so no APK/EXE can be claimed until the repository owner adds it and a run succeeds.
 - No Unity Editor/Android SDK is installed in this development environment; the actual Unity import, scene playtest, and device performance checks remain unverified.
+
+
+## Rigged capture animation milestone (2026-12-26)
+
+- Generated a single humanoid dark-fantasy knight champion and completed a rigged low-poly GLB export (5.67 MB). The model is hosted as a build input and downloaded into `Assets/Art/BattleKnight.glb` by the Android build workflow.
+- Added Unity glTFast 6.21.0 so Unity imports the GLB to a native asset. The Editor build entry point creates `Assets/Resources/BattleKnight.prefab` before building.
+- Capture flow now spawns attacker and defender instances of the rigged fighter, tints them for the two factions, and drives procedural bone animations. There are separate attack timing/silhouette profiles for pawn, rook, knight, bishop, queen and king; the knight leaps, rook performs a heavier overhead blow, bishop uses a two-arm spell-like cast, queen and king have follow-through flourishes, and the defender plays a knockback/fall reaction.
+- Capture impacts now use piece-specific color bursts, expanding rings and particle-like sparks.
+- GitHub Actions regression compile passed at commit `03a8540` for the preceding code state. The latest animation/VFX commits are still being checked by Actions.
+- Important limitation: this is one shared rigged knight fighter reused for both sides, not six bespoke character meshes. The model and animations have not yet been visually inspected inside Unity, and no APK has been produced.
