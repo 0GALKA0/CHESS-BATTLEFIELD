@@ -131,7 +131,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             Vector3 savedCameraTarget = cameraTarget; float savedCameraDistance = cameraDistance;
             cameraTarget = (SquarePosition(from) + SquarePosition(to)) * .5f; cameraDistance = Mathf.Min(cameraDistance, 9f); UpdateCamera();
             if (victim != null) victim.transform.localScale *= 0.9f;
-            yield return StartCoroutine(CaptureLunge(attacker, movingPiece, from, to));
+            yield return StartCoroutine(CaptureLunge(attacker, victim, movingPiece, from, to));
             yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
             Destroy(victim); pieceViews[capturedSquare] = null;
             cameraTarget = savedCameraTarget; cameraDistance = savedCameraDistance; UpdateCamera();
@@ -170,7 +170,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
                 Vector3 savedTarget = cameraTarget; float savedDistance = cameraDistance;
                 cameraTarget = (SquarePosition(from) + SquarePosition(to)) * .5f; cameraDistance = Mathf.Min(cameraDistance, 9f); UpdateCamera();
                 victim.transform.localScale *= .9f;
-                yield return StartCoroutine(CaptureLunge(mover, movingPiece, from, to));
+                yield return StartCoroutine(CaptureLunge(mover, victim, movingPiece, from, to));
                 yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
                 Destroy(victim); cameraTarget = savedTarget; cameraDistance = savedDistance; UpdateCamera();
             }
@@ -191,26 +191,98 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         string key = position.RepetitionKey(); repetition[key] = repetition.TryGetValue(key, out int count) ? count + 1 : 1;
     }
 
-    private IEnumerator CaptureLunge(GameObject attacker, int movingPiece, int from, int to)
+    private IEnumerator CaptureLunge(GameObject attacker, GameObject victim, int movingPiece, int from, int to)
     {
+        // Three-beat clash: anticipation, faction-piece-specific strike, then a decisive finishing hit.
+        // This is a transform-driven fallback that works before skinned fighter rigs are installed.
         int kind = System.Math.Abs(movingPiece);
-        float duration = kind == 4 ? .28f : kind == 5 ? .17f : kind == 2 ? .24f : .21f;
-        float arc = kind == 2 ? .62f : kind == 6 ? .18f : kind == 4 ? .06f : .12f;
-        float tilt = kind == 4 ? -7f : kind == 5 ? 13f : kind == 2 ? -18f : 5f;
-        Vector3 start = attacker.transform.position, target = SquarePosition(to) + Vector3.up * .5f;
+        Vector3 home = SquarePosition(from);
+        Vector3 target = SquarePosition(to) + Vector3.up * .48f;
+        Vector3 direction = (target - home).normalized;
+        Vector3 sideStep = Vector3.Cross(direction, Vector3.up).normalized;
+        float duration = kind == 4 ? .52f : kind == 5 ? .38f : kind == 2 ? .48f : .43f;
+        float arc = kind == 2 ? .82f : kind == 6 ? .28f : kind == 4 ? .10f : .22f;
+        float lean = kind == 4 ? -22f : kind == 5 ? 28f : kind == 2 ? -34f : 16f;
+        Vector3 victimHome = victim != null ? victim.transform.position : target;
+        Quaternion attackerHomeRotation = attacker.transform.rotation;
+        Quaternion victimHomeRotation = victim != null ? victim.transform.rotation : Quaternion.identity;
         float elapsed = 0f;
-        while (elapsed < duration)
+
+        // Anticipation: pull back and lean into the attack.
+        while (elapsed < .11f)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / duration);
-            Vector3 position = Vector3.Lerp(start, target, t);
-            position.y += arc * (float)System.Math.Sin(t * System.Math.PI);
-            attacker.transform.position = position;
-            attacker.transform.localRotation = Quaternion.Euler(tilt * (1f - t), 0f, 0f);
+            float t = Mathf.Clamp01(elapsed / .11f);
+            attacker.transform.position = Vector3.Lerp(home, home - direction * .16f + Vector3.up * .06f, t);
+            attacker.transform.rotation = Quaternion.Euler(0f, lean * .35f * t, -lean * .25f * t) * attackerHomeRotation;
+            yield return null;
+        }
+
+        // First exchange: knights leap, bishops sweep, queens/rooks drive forward.
+        elapsed = 0f;
+        while (elapsed < duration * .55f)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / (duration * .55f));
+            Vector3 p = Vector3.Lerp(home, target - direction * .22f + sideStep * (kind == 2 ? .08f : .025f), t);
+            p.y += arc * (float)System.Math.Sin(t * System.Math.PI);
+            attacker.transform.position = p;
+            attacker.transform.rotation = Quaternion.Euler(lean * (1f - t), 0f, -lean * .45f * (1f - t)) * attackerHomeRotation;
+            if (victim != null)
+            {
+                float recoil = t * .13f;
+                victim.transform.position = victimHome + sideStep * recoil;
+                victim.transform.rotation = Quaternion.Euler(0f, 0f, -lean * .18f * t) * victimHomeRotation;
+            }
+            yield return null;
+        }
+
+        // Impact: sharp forward strike and visible golden hit sparks.
+        Vector3 impactPoint = target;
+        GameObject[] sparks = new GameObject[5];
+        for (int i = 0; i < sparks.Length; i++)
+        {
+            sparks[i] = CreatePrimitive(null, PrimitiveType.Sphere, impactPoint + Vector3.up * .62f, Vector3.one * .10f, goldMat);
+        }
+        elapsed = 0f;
+        while (elapsed < .12f)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / .12f);
+            attacker.transform.position = Vector3.Lerp(target - direction * .22f, target, t);
+            attacker.transform.rotation = Quaternion.Euler(-lean * .25f * (1f - t), 0f, 0f) * attackerHomeRotation;
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                float angle = (float)i * 1.2566f + t * .7f;
+                Vector3 offset = new Vector3((float)System.Math.Cos(angle), .15f + t * .38f, (float)System.Math.Sin(angle)) * (.12f + t * .48f);
+                sparks[i].transform.position = impactPoint + offset;
+                sparks[i].transform.localScale = Vector3.one * (.10f * (1f - t * .65f));
+            }
+            if (victim != null)
+            {
+                victim.transform.position = victimHome + direction * (.12f + t * .18f) + Vector3.up * (.08f * t);
+                victim.transform.rotation = Quaternion.Euler(0f, 0f, -lean * .35f * t) * victimHomeRotation;
+            }
+            yield return null;
+        }
+        for (int i = 0; i < sparks.Length; i++) if (sparks[i] != null) Destroy(sparks[i]);
+
+        // Finisher: the captured piece is knocked away while the attacker claims its square.
+        elapsed = 0f;
+        while (elapsed < .16f)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / .16f);
+            attacker.transform.position = Vector3.Lerp(target, target + Vector3.up * .04f, t);
+            if (victim != null)
+            {
+                victim.transform.position = victimHome + direction * (.30f + t * .20f) + Vector3.up * (.12f * (float)System.Math.Sin(t * System.Math.PI));
+                victim.transform.rotation = Quaternion.Euler(0f, 0f, -lean * (.35f + t * .35f)) * victimHomeRotation;
+            }
             yield return null;
         }
         attacker.transform.position = target;
-        attacker.transform.localRotation = Quaternion.Euler(0f, 0f, 0f);
+        attacker.transform.rotation = attackerHomeRotation;
     }
 
     private IEnumerator CaptureImpact(Vector3 point)
