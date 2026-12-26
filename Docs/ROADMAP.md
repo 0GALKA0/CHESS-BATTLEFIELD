@@ -24,7 +24,8 @@
 - [x] Distinct procedural landmarks for castle and snow arena themes
 - [ ] Full production arena layouts, unique props and environmental art
 - [x] Promotion picker for queen, rook, bishop and knight
-- [ ] Main menus, settings, save/load and move clocks
+- [x] Automatic match save/resume with move history, AI difficulty and arena preference
+- [ ] Main menus, settings, manual save slots and move clocks
 
 ## Milestone 3 — stronger chess and analysis
 - [ ] Integrate and validate a stronger UCI chess engine (Stockfish candidate)
