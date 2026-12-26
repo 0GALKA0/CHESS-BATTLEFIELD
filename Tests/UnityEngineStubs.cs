@@ -32,7 +32,8 @@ namespace UnityEngine
  public struct Touch { public Vector2 position,deltaPosition;public TouchPhase phase; }
  public static class Input { public static int touchCount;public static Vector2 mousePosition,mouseScrollDelta;public static Touch GetTouch(int i)=>new Touch();public static bool GetMouseButtonDown(int b)=>false;public static bool GetMouseButtonUp(int b)=>false;public static float GetAxis(string n)=>0; }
  public struct Ray{} public struct RaycastHit{public Collider collider;} public static class Physics{public static bool Raycast(Ray r,out RaycastHit h,float d){h=default;return false;}}
- public class Collider:Component{} public class CapsuleCollider:Collider{public Vector3 center;public float height,radius;}\n public static class Resources{public static T Load<T>(string path) where T:class=>null;}
+ public class Collider:Component{} public class CapsuleCollider:Collider{public Vector3 center;public float height,radius;}
+ public static class Resources{public static T Load<T>(string path) where T:class=>null;}
  public class Renderer:Component{public Material sharedMaterial;public Material material{get=>sharedMaterial;set=>sharedMaterial=value;}} public class Shader:Object{public static Shader Find(string n)=>new Shader();}
  public class Material:Object{public Color color;public Material(Shader s){}public bool HasProperty(string n)=>true;public void SetFloat(string n,float v){}}
  public enum CameraClearFlags{Skybox,SolidColor,Depth,Nothing} public class Camera:Behaviour{public static Camera main;public float fieldOfView;public CameraClearFlags clearFlags;public Color backgroundColor;public Ray ScreenPointToRay(Vector2 p)=>new Ray();}
