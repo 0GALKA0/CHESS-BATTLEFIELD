@@ -137,10 +137,11 @@ func _pick(pos:Vector2):
     if thinking or (ai_enabled and not game.white_to_move): return
     var from=camera.project_ray_origin(pos); var dir=camera.project_ray_normal(pos)
     var query=PhysicsRayQueryParameters3D.create(from,from+dir*100.0)
+    query.collide_with_areas=true
     var hit=get_world_3d().direct_space_state.intersect_ray(query)
     if hit.is_empty(): return
     var node=hit.collider
-    while node and not node.has_meta("square"): node=node.get_parent()
+    while node != null and not node.has_meta("square"): node=node.get_parent()
     if node==null: return
     var sq=int(node.get_meta("square")); var p=game.board[sq]
     if selected>=0:
@@ -210,7 +211,7 @@ func signi(v): return 1 if v>0 else (-1 if v<0 else 0)
 
 func _capture_fx(point:Vector3,kind:int):
     var flash=MeshInstance3D.new(); var s=SphereMesh.new(); s.radius=0.2; s.height=0.4; flash.mesh=s; flash.position=point; flash.material_override=_mat(Color("#ffb34f"),0.4); board_root.add_child(flash)
-    var tween=create_tween(); tween.tween_property(flash,"scale",Vector3.ONE*4.0,0.3); tween.tween_property(flash,"modulate:a",0.0,0.2); tween.tween_callback(flash.queue_free)
+    var tween=create_tween(); tween.tween_property(flash,"scale",Vector3.ONE*4.0,0.3); tween.tween_callback(flash.queue_free)
 
 func _sniper_fx(from_sq:int,to_sq:int):
     var a=Vector3(from_sq%8-3.5,0.8,from_sq/8-3.5); var b=Vector3(to_sq%8-3.5,0.8,to_sq/8-3.5)
