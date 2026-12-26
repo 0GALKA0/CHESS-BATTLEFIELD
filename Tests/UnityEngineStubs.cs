@@ -35,7 +35,7 @@ namespace UnityEngine
  public class Collider:Component{} public class CapsuleCollider:Collider{public Vector3 center;public float height,radius;}
  public class Renderer:Component{public Material sharedMaterial;} public class Shader:Object{public static Shader Find(string n)=>new Shader();}
  public class Material:Object{public Color color;public Material(Shader s){}public bool HasProperty(string n)=>true;public void SetFloat(string n,float v){}}
- public class Camera:Behaviour{public static Camera main;public float fieldOfView;public Ray ScreenPointToRay(Vector2 p)=>new Ray();}
+ public enum CameraClearFlags{Skybox,SolidColor,Depth,Nothing} public class Camera:Behaviour{public static Camera main;public float fieldOfView;public CameraClearFlags clearFlags;public Color backgroundColor;public Ray ScreenPointToRay(Vector2 p)=>new Ray();}
  public enum LightType{Directional,Point,Spot,Area} public class Light:Behaviour{public LightType type;public float intensity;}
  public static class RenderSettings{public static Color ambientLight,fogColor;public static bool fog;public static float fogDensity;}
  public static class Screen{public static int width=1280,height=720;} public static class Time{public static float deltaTime=.016f;}
