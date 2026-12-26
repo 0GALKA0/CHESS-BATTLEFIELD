@@ -59,8 +59,8 @@ func _arena_decor():
 func _piece_mesh(kind:int, white:bool) -> Node3D:
     var root=Node3D.new()
     root.set_script(PieceMotion)
-    root.piece_kind=kind
-    root.is_white=white
+    root.set("piece_kind",kind)
+    root.set("is_white",white)
     var color=Color("#e9dfc9") if white else Color("#202638")
     var gold=_mat(Color("#c69a50"),0.82,0.22)
     var body=_mat(color,0.48,0.3)
