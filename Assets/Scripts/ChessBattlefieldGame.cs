@@ -117,6 +117,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             if (victim != null) victim.transform.localScale *= 0.9f;
             float t = 0f;
             while (t < 0.22f) { t += Time.deltaTime; attacker.transform.position = Vector3.Lerp(start, target, Mathf.Clamp01(t / 0.22f)); yield return null; }
+            yield return StartCoroutine(CaptureImpact(target));
             Destroy(victim); pieceViews[capturedSquare] = null;
             cameraTarget = savedCameraTarget; cameraDistance = savedCameraDistance; UpdateCamera();
         }
@@ -161,6 +162,20 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     {
         string fen = position.ToFen(); positionHistory.Add(fen);
         string key = position.RepetitionKey(); repetition[key] = repetition.TryGetValue(key, out int count) ? count + 1 : 1;
+    }
+
+    private IEnumerator CaptureImpact(Vector3 point)
+    {
+        GameObject shockwave = CreatePrimitive(null, PrimitiveType.Cylinder, point + Vector3.up * 0.045f, new Vector3(0.12f, 0.018f, 0.12f), captureMat);
+        float elapsed = 0f;
+        while (elapsed < 0.28f)
+        {
+            elapsed += Time.deltaTime;
+            float t = Mathf.Clamp01(elapsed / 0.28f);
+            shockwave.transform.localScale = Vector3.Lerp(new Vector3(0.12f, 0.018f, 0.12f), new Vector3(1.05f, 0.012f, 1.05f), t);
+            yield return null;
+        }
+        Destroy(shockwave);
     }
 
     private void MoveCastleRook(int kingFrom, int kingTo)
