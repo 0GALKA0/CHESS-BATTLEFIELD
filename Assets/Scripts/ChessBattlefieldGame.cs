@@ -219,22 +219,35 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         var root = new GameObject((white ? "Ivory_" : "Onyx_") + (PieceKind)kind);
         root.transform.position = SquarePosition(square); var tag = root.AddComponent<BoardPiece>(); tag.Index = square;
         CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .13f, 0), new Vector3(.38f, .13f, .38f), mat);
+        CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .13f, 0), new Vector3(.405f, .035f, .405f), goldMat);
         CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .29f, 0), new Vector3(.29f, .23f, .29f), mat);
+        CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .43f, 0), new Vector3(.255f, .035f, .255f), goldMat);
         switch ((PieceKind)kind)
         {
             case PieceKind.Pawn:
-                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, .63f, 0), new Vector3(.23f, .23f, .23f), mat); break;
+                CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .51f, 0), new Vector3(.16f, .06f, .16f), goldMat);
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, .68f, 0), new Vector3(.25f, .25f, .25f), mat); break;
             case PieceKind.Rook:
                 CreatePrimitive(root.transform, PrimitiveType.Cube, new Vector3(0, .65f, 0), new Vector3(.43f, .48f, .43f), mat);
                 for (int i = 0; i < 4; i++) CreatePrimitive(root.transform, PrimitiveType.Cube, new Vector3((i % 2 == 0 ? -.15f : .15f), .93f, (i < 2 ? -.15f : .15f)), new Vector3(.13f, .15f, .13f), goldMat); break;
             case PieceKind.Knight:
-                var horse = CreatePrimitive(root.transform, PrimitiveType.Capsule, new Vector3(0, .72f, .02f), new Vector3(.27f, .42f, .22f), mat); horse.transform.localRotation = Quaternion.Euler(0, 0, -22f); break;
+                var horse = CreatePrimitive(root.transform, PrimitiveType.Capsule, new Vector3(0, .70f, -.02f), new Vector3(.25f, .40f, .22f), mat); horse.transform.localRotation = Quaternion.Euler(0, 0, -18f);
+                var horseNeck = CreatePrimitive(root.transform, PrimitiveType.Capsule, new Vector3(0, .88f, .12f), new Vector3(.15f, .28f, .15f), mat); horseNeck.transform.localRotation = Quaternion.Euler(-22f, 0, -18f);
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, 1.02f, .20f), new Vector3(.19f, .20f, .18f), mat);
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, .97f, .31f), new Vector3(.13f, .11f, .14f), goldMat);
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(-.085f, 1.16f, .16f), new Vector3(.055f, .12f, .06f), mat);
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(.085f, 1.16f, .16f), new Vector3(.055f, .12f, .06f), mat);
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, .83f, -.13f), new Vector3(.16f, .27f, .13f), goldMat); break;
             case PieceKind.Bishop:
                 CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, .72f, 0), new Vector3(.26f, .39f, .26f), mat);
-                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, 1.02f, 0), new Vector3(.13f, .13f, .13f), goldMat); break;
+                CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .94f, 0), new Vector3(.15f, .07f, .15f), goldMat);
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, 1.08f, 0), new Vector3(.15f, .22f, .15f), mat);
+                var bishopTip = CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, 1.27f, 0), new Vector3(.075f, .11f, .075f), goldMat); bishopTip.transform.localScale = new Vector3(.07f, .16f, .07f); break;
             case PieceKind.Queen:
                 CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .68f, 0), new Vector3(.23f, .34f, .23f), mat);
-                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, 1.08f, 0), new Vector3(.25f, .25f, .25f), goldMat); break;
+                CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .96f, 0), new Vector3(.29f, .06f, .29f), goldMat);
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, 1.08f, 0), new Vector3(.19f, .19f, .19f), goldMat);
+                for (int i = 0; i < 6; i++) { float a = i * 1.0472f; CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(Mathf.Sin(a) * .24f, 1.08f, Mathf.Cos(a) * .24f), new Vector3(.075f, .11f, .075f), goldMat); } break;
             case PieceKind.King:
                 CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .7f, 0), new Vector3(.25f, .39f, .25f), mat);
                 CreatePrimitive(root.transform, PrimitiveType.Cube, new Vector3(0, 1.16f, 0), new Vector3(.12f, .42f, .12f), goldMat);
