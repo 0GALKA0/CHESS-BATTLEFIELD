@@ -194,7 +194,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         if (prefab == null)
         {
             yield return StartCoroutine(CaptureLunge(attacker, victim, movingPiece, from, to));
-            yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
+            yield return StartCoroutine(CaptureImpact(SquarePosition(to), movingPiece));
             yield break;
         }
 
@@ -331,18 +331,37 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         attacker.transform.rotation = attackerHomeRotation;
     }
 
-    private IEnumerator CaptureImpact(Vector3 point)
+    private IEnumerator CaptureImpact(Vector3 point, int movingPiece)
     {
-        GameObject shockwave = CreatePrimitive(null, PrimitiveType.Cylinder, point + Vector3.up * 0.045f, new Vector3(0.12f, 0.018f, 0.12f), captureMat);
+        int kind = System.Math.Abs(movingPiece);
+        Color burstColor = kind == 3 ? new Color(.48f, .28f, .95f) :
+                           kind == 2 ? new Color(.25f, .78f, 1f) :
+                           kind == 4 ? new Color(1f, .42f, .12f) :
+                           kind == 5 ? new Color(1f, .76f, .22f) :
+                           kind == 6 ? new Color(.9f, .9f, 1f) : new Color(.95f, .24f, .18f);
+        Material burstMaterial = new Material(Shader.Find("Standard")); burstMaterial.color = burstColor;
+        GameObject shockwave = CreatePrimitive(null, PrimitiveType.Cylinder, point + Vector3.up * 0.045f, new Vector3(0.12f, 0.018f, 0.12f), burstMaterial);
+        GameObject[] sparks = new GameObject[8];
+        for (int i = 0; i < sparks.Length; i++)
+            sparks[i] = CreatePrimitive(null, PrimitiveType.Sphere, point + Vector3.up * .35f, Vector3.one * .09f, burstMaterial);
         float elapsed = 0f;
-        while (elapsed < 0.28f)
+        while (elapsed < 0.34f)
         {
             elapsed += Time.deltaTime;
-            float t = Mathf.Clamp01(elapsed / 0.28f);
-            shockwave.transform.localScale = Vector3.Lerp(new Vector3(0.12f, 0.018f, 0.12f), new Vector3(1.05f, 0.012f, 1.05f), t);
+            float t = Mathf.Clamp01(elapsed / 0.34f);
+            shockwave.transform.localScale = Vector3.Lerp(new Vector3(0.12f, 0.018f, 0.12f), new Vector3(kind == 4 ? 1.3f : 1.05f, 0.012f, kind == 4 ? 1.3f : 1.05f), t);
+            for (int i = 0; i < sparks.Length; i++)
+            {
+                float angle = i * .785398f + t * (kind == 5 ? 2.2f : 1.1f);
+                float radius = .12f + t * (kind == 4 ? .82f : .62f);
+                sparks[i].transform.position = point + new Vector3((float)System.Math.Cos(angle) * radius, .12f + t * .55f, (float)System.Math.Sin(angle) * radius);
+                sparks[i].transform.localScale = Vector3.one * (.09f * (1f - t * .78f));
+            }
             yield return null;
         }
         Destroy(shockwave);
+        for (int i = 0; i < sparks.Length; i++) Destroy(sparks[i]);
+        Destroy(burstMaterial);
     }
 
     private void MoveCastleRook(int kingFrom, int kingTo)
