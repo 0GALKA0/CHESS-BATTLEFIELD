@@ -1,11 +1,14 @@
 extends Node3D
 
 const Rules = preload("res://Scripts/chess_rules.gd")
+const PieceMotion = preload("res://Scripts/piece_motion.gd")
 const VALUES = {1:100,2:320,3:330,4:500,5:900,6:20000}
 var game
 var selected := -1
 var legal:Array[Dictionary]=[]
 var piece_nodes:Array[Node3D]=[]
+var piece_by_square:Dictionary={}
+var move_in_progress := false
 var board_root:Node3D
 var camera:Camera3D
 var status_label:Label
@@ -55,6 +58,9 @@ func _arena_decor():
 
 func _piece_mesh(kind:int, white:bool) -> Node3D:
     var root=Node3D.new()
+    root.set_script(PieceMotion)
+    root.piece_kind=kind
+    root.is_white=white
     var color=Color("#e9dfc9") if white else Color("#202638")
     var gold=_mat(Color("#c69a50"),0.82,0.22)
     var body=_mat(color,0.48,0.3)
@@ -114,10 +120,11 @@ func _refresh():
     for n in piece_nodes:
         if is_instance_valid(n): n.queue_free()
     piece_nodes.clear()
+    piece_by_square.clear()
     for i in 64:
         var p=game.board[i]
         if p==0: continue
-        var node=_piece_mesh(absi(p),p>0); node.position=Vector3(i%8-3.5,0.12,i/8-3.5); board_root.add_child(node); piece_nodes.append(node)
+        var node=_piece_mesh(absi(p),p>0); node.position=Vector3(i%8-3.5,0.12,i/8-3.5); board_root.add_child(node); piece_nodes.append(node); piece_by_square[i]=node
     status_label.text=game.result_text() + ("  •  ИИ думает" if thinking else "")
     moves_label.text="ХОДЫ\n" + ", ".join(PackedStringArray(move_text.slice(maxi(0,move_text.size()-12),move_text.size())))
 
@@ -134,7 +141,7 @@ func _unhandled_input(event):
         camera.rotate_object_local(Vector3.RIGHT,-event.relative.y*0.004)
 
 func _pick(pos:Vector2):
-    if thinking or (ai_enabled and not game.white_to_move): return
+    if thinking or move_in_progress or (ai_enabled and not game.white_to_move): return
     var from=camera.project_ray_origin(pos); var dir=camera.project_ray_normal(pos)
     var query=PhysicsRayQueryParameters3D.create(from,from+dir*100.0)
     query.collide_with_areas=true
@@ -154,30 +161,71 @@ func _pick(pos:Vector2):
         selected=-1; legal.clear()
 
 func _play_move(m:Dictionary):
+    if move_in_progress: return
+    move_in_progress=true
     var mover=game.board[m.from]; var target=game.board[m.to]
-    if target!=0:
-        _capture_fx(Vector3(m.to%8-3.5,0.3,m.to/8-3.5),absi(mover))
-    if absi(mover)==3 and target!=0:
-        _sniper_fx(m.from,m.to)
+    await _animate_piece_move(m,absi(mover),target!=0)
     game.make_move(m)
     move_text.append(("Белые: " if mover>0 else "Чёрные: ")+_san_stub(m))
-    selected=-1; legal.clear(); _refresh()
+    selected=-1; legal.clear(); move_in_progress=false; _refresh()
     if ai_enabled and not game.white_to_move and not game.result_text().begins_with("МАТ") and not game.result_text().begins_with("ПАТ"):
         _ai_turn()
+
+func _animate_piece_move(m:Dictionary,kind:int,capture:bool):
+    var from_sq:int=m.from; var to_sq:int=m.to
+    var start=Vector3(from_sq%8-3.5,0.12,from_sq/8-3.5)
+    var finish=Vector3(to_sq%8-3.5,0.12,to_sq/8-3.5)
+    var attacker:Node3D=piece_by_square.get(from_sq)
+    var defender:Node3D=piece_by_square.get(to_sq)
+    if capture and is_instance_valid(attacker) and attacker is PieceMotion:
+        var attack_tween=attacker.play_attack(finish,0.48 if kind==3 else 0.42)
+        if kind==3:
+            await get_tree().create_timer(0.38).timeout
+            _sniper_fx(from_sq,to_sq)
+        await attack_tween.finished
+        if is_instance_valid(defender):
+            var fall=create_tween()
+            fall.set_trans(Tween.TRANS_BACK)
+            fall.tween_property(defender,"rotation:z",PI*0.48,0.20)
+            fall.parallel().tween_property(defender,"position:y",-0.12,0.20)
+            fall.tween_property(defender,"scale",Vector3(0.05,0.05,0.05),0.18)
+            await fall.finished
+        _capture_fx(Vector3(finish.x,0.3,finish.z),kind)
+    elif is_instance_valid(attacker):
+        var move=create_tween()
+        move.set_trans(Tween.TRANS_QUAD)
+        move.set_ease(Tween.EASE_IN_OUT)
+        move.tween_property(attacker,"position",finish+Vector3(0,0.24,0),0.16)
+        move.tween_property(attacker,"position",finish,0.18)
+        await move.finished
+    if kind==6 and abs(to_sq-from_sq)==2:
+        var row=7 if mover_side(from_sq) else 0
+        var rook_from=(row*8+7) if to_sq>from_sq else (row*8)
+        var rook_to=(row*8+5) if to_sq>from_sq else (row*8+3)
+        var rook_node:Node3D=piece_by_square.get(rook_from)
+        if is_instance_valid(rook_node):
+            var rook_tween=create_tween()
+            rook_tween.tween_property(rook_node,"position",Vector3(rook_to%8-3.5,0.12,rook_to/8-3.5),0.28)
+            await rook_tween.finished
+
+func mover_side(from_sq:int) -> bool:
+    return game.board[from_sq]>0
 
 func _san_stub(m):
     return "abcdefgh"[m.from%8]+str(8-int(m.from/8))+"–"+"abcdefgh"[m.to%8]+str(8-int(m.to/8))
 
 func _ai_turn():
+    if move_in_progress: return
     thinking=true; _refresh()
     await get_tree().create_timer(0.15).timeout
     var best= _find_best_move(game,ai_depth)
     thinking=false
     if not best.is_empty():
+        move_in_progress=true
         var mover=game.board[best.from]
-        if game.board[best.to]!=0: _capture_fx(Vector3(best.to%8-3.5,0.3,best.to/8-3.5),absi(mover))
-        if absi(mover)==3 and game.board[best.to]!=0: _sniper_fx(best.from,best.to)
+        await _animate_piece_move(best,absi(mover),game.board[best.to]!=0)
         game.make_move(best); move_text.append("Чёрные: "+_san_stub(best))
+        move_in_progress=false
     _refresh()
 
 func _find_best_move(pos,depth:int) -> Dictionary:
