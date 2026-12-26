@@ -26,9 +26,12 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private string status = "ХОД БЕЛЫХ";
     private bool busy;
     private bool gameOver;
+    private bool draggingCamera;
     private Vector2 logScroll;
     private Vector3 cameraTarget = Vector3.zero;
     private float cameraDistance = 11f;
+    private float cameraYaw;
+    private float cameraPitch = 48f;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     private static void Bootstrap()
@@ -46,8 +49,23 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     {
         if (busy || gameOver) return;
         if (playAgainstAI && position.Turn == Side.Black) return;
-        if (Input.touchCount > 0) { if (Input.touchCount == 1 && Input.GetTouch(0).phase == TouchPhase.Began) HandleBoardInput(Input.GetTouch(0).position); }
-        else if (Input.GetMouseButtonDown(0)) HandleBoardInput(Input.mousePosition);
+        if (Input.touchCount >= 2)
+        {
+            Touch a = Input.GetTouch(0), b = Input.GetTouch(1);
+            Vector2 drag = (a.deltaPosition + b.deltaPosition) * .5f;
+            cameraYaw += drag.x * .16f; cameraPitch = Mathf.Clamp(cameraPitch - drag.y * .16f, 25f, 80f);
+            float previous = Vector2.Distance(a.position - a.deltaPosition, b.position - b.deltaPosition);
+            float current = Vector2.Distance(a.position, b.position);
+            cameraDistance = Mathf.Clamp(cameraDistance + (previous - current) * .008f, 7f, 15f); UpdateCamera(); return;
+        }
+        if (Input.touchCount == 1) { if (Input.GetTouch(0).phase == TouchPhase.Began) HandleBoardInput(Input.GetTouch(0).position); }
+        else
+        {
+            if (Input.GetMouseButtonDown(1)) draggingCamera = true;
+            if (Input.GetMouseButtonUp(1)) draggingCamera = false;
+            if (draggingCamera) { cameraYaw += Input.GetAxis("Mouse X") * 3f; cameraPitch = Mathf.Clamp(cameraPitch - Input.GetAxis("Mouse Y") * 3f, 25f, 80f); UpdateCamera(); }
+            else if (Input.GetMouseButtonDown(0)) HandleBoardInput(Input.mousePosition);
+        }
         float wheel = Input.mouseScrollDelta.y;
         if (Mathf.Abs(wheel) > 0.01f) { cameraDistance = Mathf.Clamp(cameraDistance - wheel * 0.7f, 7f, 15f); UpdateCamera(); }
     }
@@ -223,7 +241,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         gameCamera = Camera.main; if (gameCamera == null) { var go = new GameObject("Main Camera"); go.tag = "MainCamera"; gameCamera = go.AddComponent<Camera>(); }
         UpdateCamera();
     }
-    private void UpdateCamera() { if (gameCamera == null) return; float aspect = Mathf.Max(.4f, (float)Screen.width / Screen.height); float horizontalFov = 48f; gameCamera.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(horizontalFov * .5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg; gameCamera.transform.position = cameraTarget + new Vector3(0, cameraDistance * .78f, -cameraDistance * .62f); gameCamera.transform.LookAt(cameraTarget); }
+    private void UpdateCamera() { if (gameCamera == null) return; float aspect = Mathf.Max(.4f, (float)Screen.width / Screen.height); float horizontalFov = 48f; gameCamera.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(horizontalFov * .5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg; Vector3 orbit = Quaternion.Euler(cameraPitch, cameraYaw, 0f) * Vector3.back * cameraDistance; gameCamera.transform.position = cameraTarget + orbit; gameCamera.transform.LookAt(cameraTarget); }
     private void CreateLighting()
     {
         var lightGo = new GameObject("Battlefield Key Light"); var light = lightGo.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.45f; lightGo.transform.rotation = Quaternion.Euler(48, -32, 0);
