@@ -148,8 +148,19 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         {
             int from = move.From, to = move.To; int movingPiece = position[from]; Side movingSide = position.Turn;
             int capturedSquare = (System.Math.Abs(movingPiece) == 1 && to == position.EnPassantSquare && position[to] == 0) ? to - 8 * (int)movingSide : to;
-            GameObject victim = pieceViews[capturedSquare]; if (victim != null) Destroy(victim); pieceViews[capturedSquare] = null;
-            GameObject mover = pieceViews[from]; pieceViews[to] = mover; pieceViews[from] = null;
+            GameObject mover = pieceViews[from], victim = pieceViews[capturedSquare];
+            if (victim != null && mover != null)
+            {
+                Vector3 savedTarget = cameraTarget; float savedDistance = cameraDistance;
+                cameraTarget = (SquarePosition(from) + SquarePosition(to)) * .5f; cameraDistance = Mathf.Min(cameraDistance, 9f); UpdateCamera();
+                Vector3 start = mover.transform.position, target = SquarePosition(to) + Vector3.up * .5f;
+                victim.transform.localScale *= .9f; float t = 0f;
+                while (t < .22f) { t += Time.deltaTime; mover.transform.position = Vector3.Lerp(start, target, Mathf.Clamp01(t / .22f)); yield return null; }
+                yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
+                Destroy(victim); cameraTarget = savedTarget; cameraDistance = savedDistance; UpdateCamera();
+            }
+            if (victim != null) pieceViews[capturedSquare] = null;
+            pieceViews[to] = mover; pieceViews[from] = null;
             position.TryMakeMove(move); mover.GetComponent<BoardPiece>().Index = to; mover.transform.position = SquarePosition(to);
             if (System.Math.Abs(movingPiece) == 6 && System.Math.Abs(to - from) == 2) MoveCastleRook(from, to);
             if (move.Promotion != PieceKind.None) { Destroy(mover); pieceViews[to] = CreatePieceView(position[to], to); }
