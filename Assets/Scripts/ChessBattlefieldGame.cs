@@ -119,6 +119,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             Destroy(victim); pieceViews[capturedSquare] = null;
             cameraTarget = savedCameraTarget; cameraDistance = savedCameraDistance; UpdateCamera();
         }
+        string san = ChessNotation.ToSan(position, move);
         bool made = position.TryMakeMove(move);
         if (made)
         {
@@ -127,7 +128,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             attacker.transform.position = SquarePosition(to);
             if (System.Math.Abs(movingPiece) == 6 && System.Math.Abs(to - from) == 2) MoveCastleRook(from, to);
             if (move.Promotion != PieceKind.None) { Destroy(attacker); pieceViews[to] = CreatePieceView(position[to], to); }
-            moveLog.Add((position.Turn == Side.Black ? "Белые: " : "Чёрные: ") + move.ToString());
+            moveLog.Add((movingSide == Side.White ? "Белые: " : "Чёрные: ") + san);
         }
         if (made) RecordPosition();
         selectedSquare = -1; selectedMoves.Clear(); ClearMarkers(); UpdateStatus(); busy = false;
@@ -158,10 +159,11 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             }
             if (victim != null) pieceViews[capturedSquare] = null;
             pieceViews[to] = mover; pieceViews[from] = null;
+            string san = ChessNotation.ToSan(position, move);
             position.TryMakeMove(move); mover.GetComponent<BoardPiece>().Index = to; mover.transform.position = SquarePosition(to);
             if (System.Math.Abs(movingPiece) == 6 && System.Math.Abs(to - from) == 2) MoveCastleRook(from, to);
             if (move.Promotion != PieceKind.None) { Destroy(mover); pieceViews[to] = CreatePieceView(position[to], to); }
-            moveLog.Add("Чёрные: " + move.ToString());
+            moveLog.Add("Чёрные: " + san);
         }
         RecordPosition(); UpdateStatus(); busy = false;
     }
