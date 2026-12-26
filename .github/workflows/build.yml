@@ -1,5 +1,7 @@
 name: Build CHESS BATTLEFIELD Android package
 on: workflow_dispatch
+permissions:
+  contents: write
 jobs:
   android:
     runs-on: ubuntu-latest
@@ -53,6 +55,13 @@ jobs:
           EOF
           (cd Build/Android/package && zip -9 -r ../CHESS-BATTLEFIELD-Android.zip .)
           test -s Build/Android/CHESS-BATTLEFIELD-Android.zip
+      - name: Publish ZIP in GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-build-${{ github.run_number }}
+          name: CHESS BATTLEFIELD Android build ${{ github.run_number }}
+          files: Build/Android/CHESS-BATTLEFIELD-Android.zip
+          generate_release_notes: false
       - name: Upload ready-to-download ZIP containing APK
         uses: actions/upload-artifact@v4
         with:
