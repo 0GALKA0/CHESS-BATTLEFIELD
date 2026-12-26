@@ -103,11 +103,14 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         if (victim != null)
         {
             // A short cinematic capture beat; later art passes replace primitive pieces with rigged fighters.
+            Vector3 savedCameraTarget = cameraTarget; float savedCameraDistance = cameraDistance;
+            cameraTarget = (SquarePosition(from) + SquarePosition(to)) * .5f; cameraDistance = Mathf.Min(cameraDistance, 9f); UpdateCamera();
             Vector3 start = attacker.transform.position, target = SquarePosition(to) + Vector3.up * 0.5f;
             if (victim != null) victim.transform.localScale *= 0.9f;
             float t = 0f;
             while (t < 0.22f) { t += Time.deltaTime; attacker.transform.position = Vector3.Lerp(start, target, Mathf.Clamp01(t / 0.22f)); yield return null; }
             Destroy(victim); pieceViews[capturedSquare] = null;
+            cameraTarget = savedCameraTarget; cameraDistance = savedCameraDistance; UpdateCamera();
         }
         bool made = position.TryMakeMove(move);
         if (made)
