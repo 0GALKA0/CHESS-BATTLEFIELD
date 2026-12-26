@@ -11,6 +11,9 @@ var piece_by_square:Dictionary={}
 var hint_nodes:Array[MeshInstance3D]=[]
 var move_in_progress := false
 var board_root:Node3D
+var arena_root:Node3D
+var tile_nodes:Array[MeshInstance3D]=[]
+var world_env:WorldEnvironment
 var camera:Camera3D
 var status_label:Label
 var moves_label:Label
@@ -33,10 +36,10 @@ func _mat(color:Color, metallic:=0.0, rough:=0.45) -> StandardMaterial3D:
     return m
 
 func _build_world():
-    var env=WorldEnvironment.new(); var e=Environment.new()
+    world_env=WorldEnvironment.new(); var e=Environment.new()
     e.background_mode=Environment.BG_COLOR; e.background_color=Color("#080d19")
     e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color=Color("#52617c"); e.ambient_light_energy=0.65
-    env.environment=e; add_child(env)
+    world_env.environment=e; add_child(world_env)
     var light=DirectionalLight3D.new(); light.rotation_degrees=Vector3(-48,-35,0); light.light_energy=1.6; light.shadow_enabled=true; add_child(light)
     camera=Camera3D.new(); camera.position=Vector3(0,9.5,10.5); camera.rotation_degrees=Vector3(-39,0,0); camera.current=true; add_child(camera)
     board_root=Node3D.new(); add_child(board_root)
@@ -46,16 +49,30 @@ func _build_world():
             var tile=MeshInstance3D.new(); var mesh=BoxMesh.new(); mesh.size=Vector3(0.99,0.12,0.99); tile.mesh=mesh
             tile.position=Vector3(x-3.5,0,y-3.5)
             tile.material_override=_mat(Color("#b8aa91") if (x+y)%2==0 else Color("#30394c"),0.25)
+            tile_nodes.append(tile)
             tile.name="Tile_%d"% (y*8+x); board_root.add_child(tile)
             var area=Area3D.new(); var shape=CollisionShape3D.new(); var box=BoxShape3D.new(); box.size=Vector3(0.98,0.2,0.98); shape.shape=box; area.add_child(shape); area.position=tile.position; area.set_meta("square",y*8+x); board_root.add_child(area)
     _arena_decor()
 
 func _arena_decor():
+    if is_instance_valid(arena_root):
+        arena_root.queue_free()
+    arena_root=Node3D.new()
+    board_root.add_child(arena_root)
+    var palettes=[
+        [Color("#b8aa91"),Color("#30394c"),Color("#080d19"),Color("#56647a")],
+        [Color("#505568"),Color("#171c2b"),Color("#05060d"),Color("#202a3d")],
+        [Color("#dce8f0"),Color("#8298ad"),Color("#101b2c"),Color("#8da2bd")]
+    ]
+    for i in tile_nodes.size():
+        tile_nodes[i].material_override=_mat(palettes[arena][0] if (i/8+i%8)%2==0 else palettes[arena][1],0.28)
+    if is_instance_valid(world_env):
+        world_env.environment.background_color=palettes[arena][2]
     for i in 4:
         var pillar=MeshInstance3D.new(); var mesh=CylinderMesh.new(); mesh.top_radius=0.24; mesh.bottom_radius=0.34; mesh.height=3.0
         pillar.mesh=mesh; pillar.position=Vector3([-4.4,4.4,-4.4,4.4][i],1.2,[-4.4,-4.4,4.4,4.4][i])
-        pillar.material_override=_mat([Color("#56647a"),Color("#202a3d"),Color("#8da2bd")][arena],0.65)
-        board_root.add_child(pillar)
+        pillar.material_override=_mat(palettes[arena][3],0.65)
+        arena_root.add_child(pillar)
 
 func _piece_mesh(kind:int, white:bool) -> Node3D:
     var root=Node3D.new()
