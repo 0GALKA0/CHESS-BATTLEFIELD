@@ -5,6 +5,7 @@ A cross-platform 3D chess game project for Unity 6, targeting Android and Window
 ## Current implementation
 
 - Runtime-generated 3D board and stylized chess-piece placeholders.
+- Blender script for generating reusable metallic placeholder piece meshes.
 - Orthodox move validation in a standalone C# rules engine: check, checkmate, stalemate, castling, en-passant, promotion and fifty-move draw.
 - Local alpha-beta AI with move ordering and a capture quiescence search; four selectable search-depth presets.
 - Human vs AI and two-player local modes.
@@ -26,7 +27,7 @@ See [Docs/ROADMAP.md](Docs/ROADMAP.md) for the full staged plan and what is not 
 
 - Tap/click a piece, then tap/click a highlighted destination.
 - Bottom controls start a new match, switch between AI/local play and change AI search depth.
-- Mouse wheel zooms the camera in the editor/PC build.
+- Right-mouse drag or two-finger drag rotates the camera; mouse wheel / pinch zooms.
 
 ## Automated tests
 
@@ -36,7 +37,7 @@ Run with .NET 8:
 dotnet run --project Tests/ChessBattlefield.CoreTests.csproj --configuration Release
 ```
 
-The suite checks the standard opening-position perft counts (20, 400, 8902), opening moves, castling, en-passant, promotion, checkmate, stalemate and AI legal-move output.
+The suite checks standard perft counts for the initial position and Kiwipete, an endgame position, pins, castling restrictions, en-passant legality, promotion, checkmate, stalemate, FEN serialization and AI legal-move output.
 
 ## Honest scope
 
