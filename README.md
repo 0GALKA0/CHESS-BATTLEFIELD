@@ -9,7 +9,7 @@ A cross-platform 3D chess game project for Unity 6, targeting Android and Window
 - Orthodox move validation in a standalone C# rules engine: check, checkmate, stalemate, castling, en-passant, promotion and fifty-move draw.
 - Local alpha-beta AI with move ordering and a capture quiescence search; four selectable search-depth presets.
 - Human vs AI and two-player local modes.
-- Legal-move highlights, move list, match reset and basic capture camera beat.
+- Legal-move highlights, move list, match reset and brief capture animation and camera push.
 - Editor bootstrap creates `Assets/Scenes/Main.unity` and adds it to Build Settings automatically.
 - A .NET 8 regression-test harness and GitHub Actions workflow for chess rules and AI.
 
