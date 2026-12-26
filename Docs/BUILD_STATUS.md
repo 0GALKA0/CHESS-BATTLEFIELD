@@ -10,8 +10,9 @@ Last verified source milestone:
 
 Not yet verified:
 - Opening the project in the actual Unity 6 Editor.
-- Actual 3D rendering, touch/mouse interaction, camera feel and AI responsiveness on a phone.
+- Actual 3D rendering, touch/mouse interaction, responsive portrait HUD, camera feel and AI responsiveness on a phone.
 - Android APK and Windows executable builds or device testing.
+- Executing the Blender exporter to inspect the 12 FBX outputs in Blender/Unity; production sculpt quality and rigging.
 - Production character models, rigged combat animations, arenas, online multiplayer and post-game analysis.
 
 The stub compile is a source-level guard only; it is not a substitute for importing, playing and building the project in Unity.
