@@ -131,7 +131,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             moveLog.Add((movingSide == Side.White ? "Белые: " : "Чёрные: ") + san);
         }
         if (made) RecordPosition();
-        selectedSquare = -1; selectedMoves.Clear(); ClearMarkers(); UpdateStatus(); busy = false;
+        ClearSelection(); UpdateStatus(); busy = false;
         if (!gameOver && playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
 
@@ -401,7 +401,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         position.LoadFen(positionHistory[positionHistory.Count - 1]);
         repetition.Clear();
         foreach (string fen in positionHistory) { var snapshot = new ChessPosition(); snapshot.LoadFen(fen); string key = snapshot.RepetitionKey(); repetition[key] = repetition.TryGetValue(key, out int count) ? count + 1 : 1; }
-        selectedSquare = -1; selectedMoves.Clear(); gameOver = false; ClearMarkers();
+        ClearSelection(); gameOver = false;
         for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
         CreatePieces(); UpdateStatus();
     }
@@ -444,7 +444,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void ResetGame()
     {
-        StopAllCoroutines(); busy = false; gameOver = false; promotionPending = false; position.SetInitial(); selectedSquare = -1; selectedMoves.Clear(); moveLog.Clear(); repetition.Clear(); positionHistory.Clear(); ClearMarkers();
+        StopAllCoroutines(); busy = false; gameOver = false; promotionPending = false; position.SetInitial(); ClearSelection(); moveLog.Clear(); repetition.Clear(); positionHistory.Clear();
         for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
         CreatePieces(); RecordPosition(); UpdateStatus(); if (playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
