@@ -4,12 +4,15 @@
 - [x] Unity 6 project scaffold for Android and Windows
 - [x] Runtime 3D board and procedural placeholder pieces
 - [x] Legal move generation, check, checkmate, stalemate
-- [x] Castling, en-passant, promotion and fifty-move draw
-- [x] Threefold repetition detection in match controller
+- [x] Castling, en-passant and four-choice pawn promotion
+- [x] Threefold repetition and 50-move draw claims; automatic 75-move and fivefold repetition draws
+- [x] FIDE-style repetition identity (only legally available en-passant rights affect position identity)
 - [x] Local player vs AI and two-player pass-and-play
-- [x] Move list, move highlighting and reset
+- [x] Move list, legal-move highlighting, reset and undo
+- [x] Basic capture lunge, camera push and impact shockwave (placeholder effects)
 - [x] Regression suite with standard perft positions
-- [ ] Validate the Unity scene in the Unity Editor
+- [x] Editor script generates a main scene and adds it to Build Settings (source-level only)
+- [ ] Validate the generated Unity scene in the actual Unity Editor
 - [ ] Build and test Android APK and Windows player
 
 ## Milestone 2 — production chess presentation
