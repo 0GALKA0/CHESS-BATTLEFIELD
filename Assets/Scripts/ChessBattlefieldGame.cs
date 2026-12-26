@@ -87,7 +87,10 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private void HandleBoardInput(Vector2 screen)
     {
         float guiY = Screen.height - screen.y;
+        float uiScale = Mathf.Clamp(Screen.width / 1000f, .65f, 1.25f);
+        float logicalGuiY = guiY / uiScale;
         if (guiY < 105f || guiY > Screen.height - 90f || (Screen.width > Screen.height && screen.x > Screen.width - 205f && guiY > 100f)) return;
+        if (showMoveLog && Screen.height > Screen.width && logicalGuiY >= 100f && logicalGuiY <= 400f) return;
         Ray ray = gameCamera.ScreenPointToRay(screen);
         if (!Physics.Raycast(ray, out RaycastHit hit, 100f)) return;
         int square = hit.collider.GetComponent<BoardSquare>()?.Index ?? hit.collider.GetComponentInParent<BoardPiece>()?.Index ?? -1;
