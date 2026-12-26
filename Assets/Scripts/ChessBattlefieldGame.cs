@@ -42,7 +42,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void Start()
     {
-        CreateMaterials(); CreateCamera(); CreateBoard(); CreateLighting(); CreatePieces(); RecordPosition(); UpdateStatus();
+        CreateMaterials(); CreateCamera(); CreateBoard(); CreateLighting(); CreateArena(); CreatePieces(); RecordPosition(); UpdateStatus();
     }
 
     private void Update()
@@ -242,6 +242,25 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         UpdateCamera();
     }
     private void UpdateCamera() { if (gameCamera == null) return; float aspect = Mathf.Max(.4f, (float)Screen.width / Screen.height); float horizontalFov = 48f; gameCamera.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(horizontalFov * .5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg; Vector3 orbit = Quaternion.Euler(cameraPitch, cameraYaw, 0f) * Vector3.back * cameraDistance; gameCamera.transform.position = cameraTarget + orbit; gameCamera.transform.LookAt(cameraTarget); }
+    private void CreateArena()
+    {
+        var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
+        floor.name = "Midnight Arena Floor"; floor.transform.position = new Vector3(0, -.55f, 0);
+        floor.transform.localScale = new Vector3(4.5f, 1f, 4.5f);
+        floor.GetComponent<Renderer>().sharedMaterial = darkMat;
+        var floorCollider = floor.GetComponent<Collider>(); if (floorCollider != null) Destroy(floorCollider);
+        var arena = new GameObject("Four Obsidian Pillars");
+        for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2)
+        {
+            var pillar = new GameObject("Pillar"); pillar.transform.SetParent(arena.transform);
+            pillar.transform.position = new Vector3(x * 5.35f, 0f, z * 5.35f);
+            CreatePrimitive(pillar.transform, PrimitiveType.Cylinder, new Vector3(0, 1.35f, 0), new Vector3(.42f, 1.45f, .42f), darkMat);
+            CreatePrimitive(pillar.transform, PrimitiveType.Cylinder, new Vector3(0, .18f, 0), new Vector3(.52f, .12f, .52f), goldMat);
+            CreatePrimitive(pillar.transform, PrimitiveType.Cylinder, new Vector3(0, 2.72f, 0), new Vector3(.52f, .12f, .52f), goldMat);
+            CreatePrimitive(pillar.transform, PrimitiveType.Cube, new Vector3(0, 2.98f, 0), new Vector3(.62f, .18f, .62f), darkMat);
+        }
+    }
+
     private void CreateLighting()
     {
         var lightGo = new GameObject("Battlefield Key Light"); var light = lightGo.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.45f; lightGo.transform.rotation = Quaternion.Euler(48, -32, 0);
