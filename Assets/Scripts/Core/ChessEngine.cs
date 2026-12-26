@@ -55,7 +55,7 @@ namespace ChessBattlefield.Core
         }
         private static int CharToPiece(char c) { switch (c) { case 'p': return 1; case 'n': return 2; case 'b': return 3; case 'r': return 4; case 'q': return 5; case 'k': return 6; default: throw new ArgumentException("Invalid FEN piece"); } }
         private static char PieceToChar(int p) { int k = Math.Abs(p); char c = k == 0 ? ' ' : k == 1 ? 'p' : k == 2 ? 'n' : k == 3 ? 'b' : k == 4 ? 'r' : k == 5 ? 'q' : 'k'; return p > 0 ? char.ToUpperInvariant(c) : c; }
-        public string RepetitionKey() { var fields = ToFen().Split(' '); return fields[0] + " " + fields[1] + " " + fields[2] + " " + fields[3]; }
+        public string RepetitionKey() { var fields = ToFen().Split(' '); bool legalEnPassant = false; if (EnPassantSquare >= 0) { foreach (var move in GetLegalMoves()) { if (move.To == EnPassantSquare && Math.Abs(board[move.From]) == 1) { legalEnPassant = true; break; } } } return fields[0] + " " + fields[1] + " " + fields[2] + " " + (legalEnPassant ? fields[3] : "-"); }
         public string ToFen()
         {
             var b = new StringBuilder(); for (int r = 7; r >= 0; r--) { int empty = 0; for (int f = 0; f < 8; f++) { int v = this[f, r]; if (v == 0) empty++; else { if (empty > 0) { b.Append(empty); empty = 0; } b.Append(PieceToChar(v)); } } if (empty > 0) b.Append(empty); if (r > 0) b.Append('/'); }
@@ -110,6 +110,7 @@ namespace ChessBattlefield.Core
         public bool IsCheckmate(){return IsInCheck(Turn)&&GetLegalMoves().Count==0;}
         public bool IsStalemate(){return !IsInCheck(Turn)&&GetLegalMoves().Count==0;}
         public bool IsDrawByFiftyMoveRule()=>HalfmoveClock>=100;
+        public bool IsDrawBySeventyFiveMoveRule()=>HalfmoveClock>=150;
         public bool IsInsufficientMaterial()
         {
             int minors=0,bishops=0,bishopColor=-1;for(int i=0;i<64;i++){int p=Math.Abs(board[i]);if(p==1||p==4||p==5)return false;if(p==2)minors++;if(p==3){minors++;bishops++;int c=(ChessMove.File(i)+ChessMove.Rank(i))&1;if(bishopColor<0)bishopColor=c;else if(bishopColor!=c)return false;}}return minors<=1||bishops==minors;
