@@ -8,6 +8,42 @@ public static class ChessBattlefieldBuild
 {
     private const string BattleKnightModel = "Assets/Art/BattleKnight.glb";
     private const string BattleKnightPrefab = "Assets/Resources/BattleKnight.prefab";
+    private static readonly string[] Factions = { "Ivory", "Obsidian" };
+    private static readonly string[] PieceNames = { "Pawn", "Rook", "Knight", "Bishop", "Queen", "King" };
+
+    private static void EnsureChessPiecePrefabs()
+    {
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        if (!System.IO.Directory.Exists("Assets/Resources/ChessPieces"))
+            System.IO.Directory.CreateDirectory("Assets/Resources/ChessPieces");
+
+        foreach (string faction in Factions)
+        foreach (string piece in PieceNames)
+        {
+            string modelPath = "Assets/Art/Generated/" + faction + "_" + piece + ".fbx";
+            string prefabPath = "Assets/Resources/ChessPieces/" + faction + "_" + piece + ".prefab";
+            GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(modelPath);
+            if (model == null)
+                throw new System.Exception("Missing 3D chess figure: " + modelPath + ". Blender asset generation must complete before Unity build.");
+
+            GameObject instance = PrefabUtility.InstantiatePrefab(model) as GameObject;
+            if (instance == null) instance = UnityEngine.Object.Instantiate(model);
+            instance.name = faction + "_" + piece;
+            if (instance.GetComponent<BoardPiece>() == null) instance.AddComponent<BoardPiece>();
+            if (instance.GetComponent<CapsuleCollider>() == null)
+            {
+                CapsuleCollider hit = instance.AddComponent<CapsuleCollider>();
+                hit.center = new Vector3(0f, .52f, 0f);
+                hit.height = 1.15f;
+                hit.radius = .34f;
+            }
+            if (instance.GetComponent<ChessPieceIdleAnimator>() == null)
+                instance.AddComponent<ChessPieceIdleAnimator>();
+            PrefabUtility.SaveAsPrefabAsset(instance, prefabPath);
+            UnityEngine.Object.DestroyImmediate(instance);
+        }
+        AssetDatabase.SaveAssets();
+    }
 
     private static void EnsureBattleKnightPrefab()
     {
@@ -18,12 +54,21 @@ public static class ChessBattlefieldBuild
 
         if (!System.IO.Directory.Exists("Assets/Resources")) System.IO.Directory.CreateDirectory("Assets/Resources");
         GameObject instance = PrefabUtility.InstantiatePrefab(model) as GameObject;
-        if (instance == null) instance = Object.Instantiate(model);
+        if (instance == null) instance = UnityEngine.Object.Instantiate(model);
         instance.name = "BattleKnight";
         if (instance.GetComponent<BattleWarriorAnimator>() == null) instance.AddComponent<BattleWarriorAnimator>();
         PrefabUtility.SaveAsPrefabAsset(instance, BattleKnightPrefab);
-        Object.DestroyImmediate(instance);
+        UnityEngine.Object.DestroyImmediate(instance);
+        EnsureChessPiecePrefabs();
         AssetDatabase.SaveAssets();
+    }
+
+    private static void EnsureAppIcon()
+    {
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        Texture2D icon = AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/CHESS_BATTLEFIELD_ICON.png");
+        if (icon != null)
+            PlayerSettings.SetIcons(NamedBuildTarget.Android, new[] { icon }, IconKind.Application);
     }
 
     private static string[] EnabledScenes()
@@ -38,6 +83,7 @@ public static class ChessBattlefieldBuild
     {
         ChessBattlefieldSceneSetup.EnsureMainScene();
         EnsureBattleKnightPrefab();
+        EnsureAppIcon();
         PlayerSettings.companyName = "CHESS BATTLEFIELD";
         PlayerSettings.productName = "CHESS: BATTLEFIELD";
         PlayerSettings.applicationIdentifier = "com.chessbattlefield.game";
