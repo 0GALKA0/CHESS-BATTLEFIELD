@@ -54,7 +54,7 @@ namespace ChessBattlefield.Core
             EnPassantSquare = p[3] == "-" ? -1 : ChessMove.ParseSquare(p[3]); HalfmoveClock = p.Length > 4 ? int.Parse(p[4], CultureInfo.InvariantCulture) : 0; FullmoveNumber = p.Length > 5 ? int.Parse(p[5], CultureInfo.InvariantCulture) : 1;
         }
         private static int CharToPiece(char c) { switch (c) { case 'p': return 1; case 'n': return 2; case 'b': return 3; case 'r': return 4; case 'q': return 5; case 'k': return 6; default: throw new ArgumentException("Invalid FEN piece"); } }
-        private static char PieceToChar(int p) { char c = p == 0 ? ' ' : p == 1 ? 'p' : p == 2 ? 'n' : p == 3 ? 'b' : p == 4 ? 'r' : p == 5 ? 'q' : 'k'; return p > 0 ? char.ToUpperInvariant(c) : c; }
+        private static char PieceToChar(int p) { int k = Math.Abs(p); char c = k == 0 ? ' ' : k == 1 ? 'p' : k == 2 ? 'n' : k == 3 ? 'b' : k == 4 ? 'r' : k == 5 ? 'q' : 'k'; return p > 0 ? char.ToUpperInvariant(c) : c; }
         public string RepetitionKey() { var fields = ToFen().Split(' '); return fields[0] + " " + fields[1] + " " + fields[2] + " " + fields[3]; }
         public string ToFen()
         {
