@@ -6,12 +6,14 @@ class_name ChessPieceMotion
 var phase := 0.0
 var rest_position := Vector3.ZERO
 var rest_rotation := Vector3.ZERO
+var animating := false
 
 func _ready():
     rest_position=position
     rest_rotation=rotation
 
 func _process(delta:float):
+    if animating: return
     phase += delta
     var wave=sin(phase*1.35)
     position=rest_position
@@ -35,6 +37,7 @@ func _process(delta:float):
             position.y += absf(wave*0.5)*0.012
 
 func play_attack(target_position:Vector3, duration:float=0.42) -> Tween:
+    animating=true
     var tween=create_tween()
     tween.set_trans(Tween.TRANS_CUBIC)
     tween.set_ease(Tween.EASE_OUT)
@@ -68,4 +71,10 @@ func play_attack(target_position:Vector3, duration:float=0.42) -> Tween:
             tween.parallel().tween_property(self,"rotation:x",rest_rotation.x-0.12,duration*0.55)
             tween.tween_property(self,"position",rest_position,duration*0.45)
             tween.parallel().tween_property(self,"rotation",rest_rotation,duration*0.45)
+    tween.finished.connect(_finish_attack)
     return tween
+
+func _finish_attack():
+    position=rest_position
+    rotation=rest_rotation
+    animating=false
