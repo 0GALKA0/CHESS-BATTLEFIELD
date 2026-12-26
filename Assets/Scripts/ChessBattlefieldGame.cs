@@ -25,6 +25,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private int selectedSquare = -1;
     private List<ChessMove> selectedMoves = new List<ChessMove>();
     private string status = "ХОД БЕЛЫХ";
+    private string gameResult = "*";
     private bool busy;
     private bool gameOver;
     private bool draggingCamera;
@@ -220,9 +221,9 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void UpdateStatus()
     {
-        if (position.IsCheckmate()) { gameOver = true; status = position.Turn == Side.White ? "МАТ — ПОБЕДИЛИ ЧЁРНЫЕ" : "МАТ — ПОБЕДИЛИ БЕЛЫЕ"; }
-        else if (position.IsStalemate() || position.IsDrawBySeventyFiveMoveRule() || position.IsInsufficientMaterial() || (repetition.TryGetValue(position.RepetitionKey(), out int repetitions) && repetitions >= 5)) { gameOver = true; status = "НИЧЬЯ"; }
-        else status = (position.Turn == Side.White ? "ХОД БЕЛЫХ" : "ХОД ЧЁРНЫХ") + (position.IsInCheck(position.Turn) ? "  •  ШАХ" : "");
+        if (position.IsCheckmate()) { gameOver = true; gameResult = position.Turn == Side.White ? "0-1" : "1-0"; status = position.Turn == Side.White ? "МАТ — ПОБЕДИЛИ ЧЁРНЫЕ" : "МАТ — ПОБЕДИЛИ БЕЛЫЕ"; }
+        else if (position.IsStalemate() || position.IsDrawBySeventyFiveMoveRule() || position.IsInsufficientMaterial() || (repetition.TryGetValue(position.RepetitionKey(), out int repetitions) && repetitions >= 5)) { gameOver = true; gameResult = "1/2-1/2"; status = "НИЧЬЯ"; }
+        else { gameResult = "*"; status = (position.Turn == Side.White ? "ХОД БЕЛЫХ" : "ХОД ЧЁРНЫХ") + (position.IsInCheck(position.Turn) ? "  •  ШАХ" : ""); }
     }
 
     private void CreateBoard()
@@ -419,15 +420,8 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void CopyPgn()
     {
-        string result = "*";
-        if (gameOver)
-        {
-            if (status.Contains("НИЧЬЯ")) result = "1/2-1/2";
-            else if (status.Contains("БЕЛЫЕ")) result = "1-0";
-            else if (status.Contains("ЧЁРНЫЕ")) result = "0-1";
-        }
-        GUIUtility.systemCopyBuffer = ChessPgn.Format(moveLog, result);
-        status = "PGN СКОПИРОВАН";
+        GUIUtility.systemCopyBuffer = ChessPgn.Format(moveLog, gameResult);
+        if (!gameOver) status = "PGN СКОПИРОВАН";
     }
 
     private bool CanClaimDraw()
@@ -439,12 +433,12 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private void ClaimDraw()
     {
         if (!CanClaimDraw() || gameOver) return;
-        gameOver = true; busy = false; status = "НИЧЬЯ — ПРЕТЕНЗИЯ ПРИНЯТА"; ClearSelection();
+        gameOver = true; gameResult = "1/2-1/2"; busy = false; status = "НИЧЬЯ — ПРЕТЕНЗИЯ ПРИНЯТА"; ClearSelection();
     }
 
     private void ResetGame()
     {
-        StopAllCoroutines(); busy = false; gameOver = false; promotionPending = false; position.SetInitial(); ClearSelection(); moveLog.Clear(); repetition.Clear(); positionHistory.Clear();
+        StopAllCoroutines(); busy = false; gameOver = false; gameResult = "*"; promotionPending = false; position.SetInitial(); ClearSelection(); moveLog.Clear(); repetition.Clear(); positionHistory.Clear();
         for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
         CreatePieces(); RecordPosition(); UpdateStatus(); if (playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
