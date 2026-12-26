@@ -544,12 +544,12 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         if (!PlayerPrefs.HasKey(key)) return false;
         try
         {
-            string[] savedHistory = PlayerPrefs.GetString(key, "").Split(new[] { '\\n' }, System.StringSplitOptions.RemoveEmptyEntries);
+            string[] savedHistory = PlayerPrefs.GetString(key, "").Split(new[] { '\n' }, System.StringSplitOptions.RemoveEmptyEntries);
             if (savedHistory.Length == 0) return false;
             positionHistory.Clear(); positionHistory.AddRange(savedHistory);
             position.LoadFen(positionHistory[positionHistory.Count - 1]);
             moveLog.Clear();
-            moveLog.AddRange(PlayerPrefs.GetString(SavePrefix + "moves", "").Split(new[] { '\\n' }, System.StringSplitOptions.RemoveEmptyEntries));
+            moveLog.AddRange(PlayerPrefs.GetString(SavePrefix + "moves", "").Split(new[] { '\n' }, System.StringSplitOptions.RemoveEmptyEntries));
             playAgainstAI = PlayerPrefs.GetInt(SavePrefix + "aiMode", 1) == 1;
             aiDepth = Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix + "aiDepth", 2), 1, 4);
             arenaIndex = Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix + "arena", 0), 0, 2);
