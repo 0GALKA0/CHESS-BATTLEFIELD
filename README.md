@@ -37,7 +37,7 @@ Run with .NET 8:
 dotnet run --project Tests/ChessBattlefield.CoreTests.csproj --configuration Release
 ```
 
-The suite compiles the rules engine, AI, runtime controller and Editor scene bootstrap against compile-time Unity API stubs, then runs 34 assertions covering standard perft positions, pins, castling restrictions, en-passant legality, promotion, checkmate, stalemate, FEN serialization and AI legal-move output. This does not replace testing inside the actual Unity Editor.
+The suite compiles the rules engine, AI, runtime controller and Editor scene bootstrap against compile-time Unity API stubs, then runs regression assertions covering standard perft positions, pins, castling restrictions, en-passant legality, promotion, checkmate, stalemate, FEN serialization, draw thresholds and AI legal-move output. Threefold repetition and the 50-move rule can be claimed; fivefold repetition and the 75-move rule are automatic. This does not replace testing inside the actual Unity Editor.
 
 ## Honest scope
 
