@@ -4,7 +4,8 @@ A cross-platform 3D chess game project for Unity 6, targeting Android and Window
 
 ## Current implementation
 
-- Runtime-generated 3D board, ornate procedural piece placeholders, soft directional shadows and three selectable arena palettes (dark, castle, snow).
+- Runtime-generated 3D board and procedural chess-piece meshes, soft directional shadows and three selectable arena palettes (dark, castle, snow).
+- A generated, rigged dark-fantasy knight champion is fetched during the Android build and imported through Unity glTFast. Captures spawn attacker and defender fighters with procedural bone animation: separate attack profiles for pawn, rook, knight, bishop, queen and king, plus hit reactions, camera framing, impact rings and rank-specific particle bursts.
 - Blender generator that exports 12 separate centered faction FBX meshes (six piece types per side) plus an editable `.blend` source; actual Blender export still needs an installed Blender run.
 - Orthodox move validation in a standalone C# rules engine: check, checkmate, stalemate, castling, en-passant, promotion and 50-move draw claims, 75-move automatic draw and fivefold repetition draw.
 - Local alpha-beta AI with move ordering and a capture quiescence search; four selectable search-depth presets.
@@ -47,4 +48,4 @@ The suite compiles the rules engine, AI, runtime controller and Editor scene boo
 
 ## Honest scope
 
-This is an early playable foundation, not a finished commercial game. The current art uses procedural primitive meshes; there are no production rigged fighter models, full combat choreography, distinct arena geometry, online multiplayer, accounts, rankings, cloud saves, tutorials, PGN analysis or packaged APK/Windows builds yet. The local AI is a compact built-in search engine, not Stockfish. Those features remain planned milestones. A Unity Editor and Android toolchain are required to produce and validate distributable builds; this repository does not claim that APK/EXE files have already been built.
+This remains an early playable foundation, not a finished commercial game. Combat currently reuses one rigged knight champion model for both factions (re-tinted), with six procedural attack styles; it does not yet have six distinct hero models, handcrafted motion-capture clips, or fully polished cinematic camera/audio/VFX. The actual GLB import and animations still need an in-Unity visual playtest. Online multiplayer, accounts, rankings, cloud saves, tutorials, PGN analysis and a verified packaged APK are not complete. The local AI is a compact built-in search engine, not Stockfish. Those features remain planned milestones. A Unity Editor and Android toolchain are required to produce and validate distributable builds; this repository does not claim that APK/EXE files have already been built.
