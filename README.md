@@ -4,7 +4,7 @@ A cross-platform 3D chess game project for Unity 6, targeting Android and Window
 
 ## Current implementation
 
-- Runtime-generated 3D board and stylized chess-piece placeholders.
+- Runtime-generated 3D board, ornate procedural piece placeholders and three selectable arena palettes (dark, castle, snow).
 - Blender script for generating reusable metallic placeholder piece meshes.
 - Orthodox move validation in a standalone C# rules engine: check, checkmate, stalemate, castling, en-passant, promotion and 50-move draw claims, 75-move automatic draw and fivefold repetition draw.
 - Local alpha-beta AI with move ordering and a capture quiescence search; four selectable search-depth presets.
@@ -41,4 +41,4 @@ The suite compiles the rules engine, AI, runtime controller and Editor scene boo
 
 ## Honest scope
 
-This is an early playable foundation, not a finished commercial game. The current art uses procedural primitive meshes; there are no production rigged fighter models, full combat choreography, arena selection, online multiplayer, accounts, rankings, cloud saves, tutorials, PGN analysis or packaged APK/Windows builds yet. The local AI is a compact built-in search engine, not Stockfish. Those features remain planned milestones. A Unity Editor and Android toolchain are required to produce and validate distributable builds; this repository does not claim that APK/EXE files have already been built.
+This is an early playable foundation, not a finished commercial game. The current art uses procedural primitive meshes; there are no production rigged fighter models, full combat choreography, distinct arena geometry, online multiplayer, accounts, rankings, cloud saves, tutorials, PGN analysis or packaged APK/Windows builds yet. The local AI is a compact built-in search engine, not Stockfish. Those features remain planned milestones. A Unity Editor and Android toolchain are required to produce and validate distributable builds; this repository does not claim that APK/EXE files have already been built.
