@@ -1,7 +1,7 @@
 # Current verification status
 
 Last verified source milestone:
-- 45 regression assertions pass in GitHub Actions (latest rules, AI tactics, SAN and PGN suite completed successfully).
+- 45 regression assertions pass in GitHub Actions; the latest full CI run also compiles the Unity-facing source against stubs and syntax-checks the Blender generator.
 - Standard chess perft checks pass through depth 4 from the initial position, depth 3 on Kiwipete, and additional endgame / promotion positions.
 - Tests cover pins, castling through attacked squares, en-passant legality, promotion, checkmate, stalemate, FEN serialization, effective en-passant repetition identity, the 75-move threshold, SAN check/capture/castling/promotion/disambiguation and PGN export.
 - Repetition identity now ignores an en-passant target when no legal en-passant capture exists. Threefold repetition and the 50-move rule are claimable in-game; fivefold repetition and the 75-move rule end the game automatically.
