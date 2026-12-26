@@ -321,8 +321,10 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private void UpdateCamera() { if (gameCamera == null) return; float aspect = Mathf.Max(.4f, (float)Screen.width / Screen.height); float horizontalFov = 48f; gameCamera.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(horizontalFov * .5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg; Vector3 orbit = Quaternion.Euler(cameraPitch, cameraYaw, 0f) * Vector3.back * cameraDistance; gameCamera.transform.position = cameraTarget + orbit; gameCamera.transform.LookAt(cameraTarget); }
     private void CreateArena()
     {
+        if (arenaRoot != null) Destroy(arenaRoot);
+        arenaRoot = new GameObject("Arena — " + ArenaLabel());
         var floor = GameObject.CreatePrimitive(PrimitiveType.Plane);
-        floor.name = "Midnight Arena Floor"; floor.transform.position = new Vector3(0, -.55f, 0);
+        floor.name = "Arena Floor"; floor.transform.SetParent(arenaRoot.transform, false); floor.transform.position = new Vector3(0, -.55f, 0);
         floor.transform.localScale = new Vector3(4.5f, 1f, 4.5f);
         floor.GetComponent<Renderer>().sharedMaterial = darkMat;
         var floorCollider = floor.GetComponent<Collider>(); if (floorCollider != null) Destroy(floorCollider);
@@ -340,8 +342,8 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void CreateLighting()
     {
-        var lightGo = new GameObject("Battlefield Key Light"); var light = lightGo.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.45f; lightGo.transform.rotation = Quaternion.Euler(48, -32, 0);
-        RenderSettings.ambientLight = new Color(.22f, .24f, .3f); RenderSettings.fog = true; RenderSettings.fogColor = new Color(.035f, .045f, .065f); RenderSettings.fogDensity = .012f;
+        var lightGo = new GameObject("Battlefield Key Light"); arenaLight = lightGo.AddComponent<Light>(); arenaLight.type = LightType.Directional; arenaLight.intensity = 1.45f; lightGo.transform.rotation = Quaternion.Euler(48, -32, 0);
+        RenderSettings.fog = true;
     }
     private string ArenaLabel()
     {
