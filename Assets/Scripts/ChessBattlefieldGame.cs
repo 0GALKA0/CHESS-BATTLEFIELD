@@ -21,6 +21,9 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private readonly Dictionary<string, int> repetition = new Dictionary<string, int>();
     private readonly List<string> positionHistory = new List<string>();
     private Camera gameCamera;
+    private GameObject arenaRoot;
+    private Light arenaLight;
+    private int arenaIndex;
     private Material lightMat, darkMat, whiteMat, blackMat, goldMat, moveMat, captureMat;
     private int selectedSquare = -1;
     private List<ChessMove> selectedMoves = new List<ChessMove>();
@@ -46,7 +49,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void Start()
     {
-        CreateMaterials(); CreateCamera(); CreateBoard(); CreateLighting(); CreateArena(); CreatePieces(); RecordPosition(); UpdateStatus();
+        CreateMaterials(); CreateCamera(); CreateBoard(); CreateLighting(); ApplyArenaTheme(); CreateArena(); CreatePieces(); RecordPosition(); UpdateStatus();
     }
 
     private void Update()
@@ -323,7 +326,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         floor.transform.localScale = new Vector3(4.5f, 1f, 4.5f);
         floor.GetComponent<Renderer>().sharedMaterial = darkMat;
         var floorCollider = floor.GetComponent<Collider>(); if (floorCollider != null) Destroy(floorCollider);
-        var arena = new GameObject("Four Obsidian Pillars");
+        var arena = new GameObject("Arena Pillars"); arena.transform.SetParent(arenaRoot.transform, false);
         for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2)
         {
             var pillar = new GameObject("Pillar"); pillar.transform.SetParent(arena.transform);
@@ -340,6 +343,46 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         var lightGo = new GameObject("Battlefield Key Light"); var light = lightGo.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.45f; lightGo.transform.rotation = Quaternion.Euler(48, -32, 0);
         RenderSettings.ambientLight = new Color(.22f, .24f, .3f); RenderSettings.fog = true; RenderSettings.fogColor = new Color(.035f, .045f, .065f); RenderSettings.fogDensity = .012f;
     }
+    private string ArenaLabel()
+    {
+        switch (arenaIndex)
+        {
+            case 1: return "АРЕНА: ЗАМОК";
+            case 2: return "АРЕНА: СНЕГ";
+            default: return "АРЕНА: ТЬМА";
+        }
+    }
+
+    private void NextArena()
+    {
+        arenaIndex = (arenaIndex + 1) % 3;
+        ApplyArenaTheme();
+        CreateArena();
+    }
+
+    private void ApplyArenaTheme()
+    {
+        if (lightMat == null || darkMat == null || goldMat == null) return;
+        if (arenaIndex == 1)
+        {
+            lightMat.color = new Color(.64f, .57f, .45f); darkMat.color = new Color(.14f, .12f, .11f); goldMat.color = new Color(.78f, .55f, .22f);
+            RenderSettings.ambientLight = new Color(.28f, .24f, .20f); RenderSettings.fogColor = new Color(.055f, .043f, .032f); RenderSettings.fogDensity = .014f;
+            if (arenaLight != null) arenaLight.color = new Color(1f, .83f, .64f);
+        }
+        else if (arenaIndex == 2)
+        {
+            lightMat.color = new Color(.82f, .89f, .96f); darkMat.color = new Color(.17f, .29f, .41f); goldMat.color = new Color(.38f, .65f, .82f);
+            RenderSettings.ambientLight = new Color(.48f, .57f, .68f); RenderSettings.fogColor = new Color(.55f, .68f, .79f); RenderSettings.fogDensity = .008f;
+            if (arenaLight != null) arenaLight.color = new Color(.72f, .84f, 1f);
+        }
+        else
+        {
+            lightMat.color = new Color(.67f, .61f, .5f); darkMat.color = new Color(.055f, .07f, .1f); goldMat.color = new Color(.72f, .48f, .17f);
+            RenderSettings.ambientLight = new Color(.22f, .24f, .3f); RenderSettings.fogColor = new Color(.035f, .045f, .065f); RenderSettings.fogDensity = .012f;
+            if (arenaLight != null) arenaLight.color = Color.white;
+        }
+    }
+
     private void CreateMaterials()
     {
         lightMat = Mat(new Color(.67f, .61f, .5f), .2f, .25f); darkMat = Mat(new Color(.055f, .07f, .1f), .65f, .25f);
@@ -360,7 +403,8 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         GUIStyle title = new GUIStyle(GUI.skin.label) { fontSize = 25, fontStyle = FontStyle.Bold, normal = { textColor = new Color(.9f, .78f, .52f) } };
         GUI.Label(new Rect(36, 25, 460, 34), "CHESS: BATTLEFIELD", title);
         GUIStyle state = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleRight, normal = { textColor = Color.white } };
-        GUI.Label(new Rect(w - 410, 28, 350, 30), status, state);
+        GUI.Label(new Rect(w - 470, 28, 300, 30), status, state);
+        if (GUI.Button(new Rect(w - 160, 26, 140, 36), ArenaLabel())) NextArena();
         GUI.color = new Color(.08f, .11f, .16f, .94f); GUI.Box(new Rect(18, h - 78, w - 36, 60), GUIContent.none); GUI.color = Color.white;
         if (GUI.Button(new Rect(34, h - 66, 145, 38), "НОВАЯ ПАРТИЯ")) ResetGame();
         if (GUI.Button(new Rect(190, h - 66, 145, 38), playAgainstAI ? "РЕЖИМ: ИИ" : "РЕЖИМ: 2 ИГРОКА")) { playAgainstAI = !playAgainstAI; ResetGame(); }
