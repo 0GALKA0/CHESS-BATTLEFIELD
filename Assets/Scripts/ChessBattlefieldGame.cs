@@ -220,7 +220,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         Coroutine defend = StartCoroutine(defendAnimation.PlayDefeat((defendPosition - attackPosition).normalized));
         yield return attack;
         yield return defend;
-        yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
+        yield return StartCoroutine(CaptureImpact(SquarePosition(to), movingPiece));
         Destroy(attackerWarrior);
         Destroy(defenderWarrior);
     }
