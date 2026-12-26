@@ -183,6 +183,7 @@ func result_text() -> String:
         if in_check(white_to_move): return "МАТ — " + ("ЧЁРНЫЕ ПОБЕДИЛИ" if white_to_move else "БЕЛЫЕ ПОБЕДИЛИ")
         return "ПАТ — НИЧЬЯ"
     if halfmove>=100: return "НИЧЬЯ — ПРАВИЛО 50 ХОДОВ"
+    if in_check(white_to_move): return "ШАХ — " + ("ХОД БЕЛЫХ" if white_to_move else "ХОД ЧЁРНЫХ")
     return "ХОД БЕЛЫХ" if white_to_move else "ХОД ЧЁРНЫХ"
 
 func side_of(v:int) -> int: return 1 if v>0 else (-1 if v<0 else 0)
