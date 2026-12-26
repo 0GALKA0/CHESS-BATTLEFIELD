@@ -163,7 +163,7 @@ camera.rotation_euler = (Vector((7, 0, .5)) - camera.location).to_track_quat("-Z
 camera.data.lens = 55
 scene = bpy.context.scene
 scene.camera = camera
-scene.render.engine = "BLENDER_EEVEE_NEXT"
+try:\n    scene.render.engine = "BLENDER_EEVEE_NEXT"\nexcept TypeError:\n    scene.render.engine = "BLENDER_EEVEE"
 scene.render.resolution_x, scene.render.resolution_y = 1400, 900
 scene.render.resolution_percentage = 100
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "ChessBattlefield_Assets.blend"))
