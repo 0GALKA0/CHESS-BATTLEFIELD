@@ -421,19 +421,37 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         float w = Screen.width / scale, h = Screen.height / scale;
         GUI.color = new Color(.025f, .035f, .055f, .94f); GUI.Box(new Rect(18, 18, w - 36, 76), GUIContent.none); GUI.color = Color.white;
         GUIStyle title = new GUIStyle(GUI.skin.label) { fontSize = 25, fontStyle = FontStyle.Bold, normal = { textColor = new Color(.9f, .78f, .52f) } };
-        GUI.Label(new Rect(36, 25, 460, 34), "CHESS: BATTLEFIELD", title);
-        GUIStyle state = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleRight, normal = { textColor = Color.white } };
-        GUI.Label(new Rect(w - 470, 28, 300, 30), status, state);
-        if (GUI.Button(new Rect(w - 160, 26, 140, 36), ArenaLabel())) NextArena();
-        GUI.color = new Color(.08f, .11f, .16f, .94f); GUI.Box(new Rect(18, h - 78, w - 36, 60), GUIContent.none); GUI.color = Color.white;
-        if (GUI.Button(new Rect(34, h - 66, 145, 38), "НОВАЯ ПАРТИЯ")) ResetGame();
-        if (GUI.Button(new Rect(190, h - 66, 145, 38), playAgainstAI ? "РЕЖИМ: ИИ" : "РЕЖИМ: 2 ИГРОКА")) { playAgainstAI = !playAgainstAI; ResetGame(); }
-        if (GUI.Button(new Rect(346, h - 66, 125, 38), "ИИ: " + DifficultyLabel())) aiDepth = aiDepth % 4 + 1;
-        if (GUI.Button(new Rect(482, h - 66, 110, 38), "ОТМЕНИТЬ")) UndoMove();
-        if (GUI.Button(new Rect(605, h - 66, 120, 38), "КОПИЯ PGN")) CopyPgn();
-        GUI.Label(new Rect(735, h - 60, 225, 28), "Выберите фигуру, затем клетку.");
-        if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "ЗАЯВИТЬ НИЧЬЮ")) ClaimDraw();
-        if (gameOver && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "СЫГРАТЬ ЕЩЁ")) ResetGame();
+        bool compact = Screen.height > Screen.width || w < 850f;
+        GUI.Label(new Rect(28, 22, compact ? w - 180 : 460, 34), "CHESS: BATTLEFIELD", title);
+        GUIStyle state = new GUIStyle(GUI.skin.label) { fontSize = compact ? 14 : 17, fontStyle = FontStyle.Bold, alignment = compact ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight, normal = { textColor = Color.white } };
+        if (compact)
+        {
+            GUI.Label(new Rect(28, 55, w - 56, 28), status, state);
+            if (GUI.Button(new Rect(w - 154, 22, 126, 34), ArenaLabel())) NextArena();
+            GUI.color = new Color(.08f, .11f, .16f, .96f); GUI.Box(new Rect(18, h - 112, w - 36, 94), GUIContent.none); GUI.color = Color.white;
+            float gap = 7f, bw = (w - 68f) / 3f, y1 = h - 103f, y2 = h - 57f;
+            if (GUI.Button(new Rect(26, y1, bw, 38), "НОВАЯ")) ResetGame();
+            if (GUI.Button(new Rect(34 + bw, y1, bw, 38), playAgainstAI ? "РЕЖИМ: ИИ" : "2 ИГРОКА")) { playAgainstAI = !playAgainstAI; ResetGame(); }
+            if (GUI.Button(new Rect(42 + bw * 2f, y1, bw, 38), "ИИ: " + DifficultyLabel())) aiDepth = aiDepth % 4 + 1;
+            if (GUI.Button(new Rect(26 + bw * .5f, y2, bw, 38), "ОТМЕНИТЬ")) UndoMove();
+            if (GUI.Button(new Rect(34 + bw * 1.5f, y2, bw, 38), "КОПИЯ PGN")) CopyPgn();
+            if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "НИЧЬЯ")) ClaimDraw();
+            if (gameOver && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "ЕЩЁ РАЗ")) ResetGame();
+        }
+        else
+        {
+            GUI.Label(new Rect(w - 470, 28, 300, 30), status, state);
+            if (GUI.Button(new Rect(w - 160, 26, 140, 36), ArenaLabel())) NextArena();
+            GUI.color = new Color(.08f, .11f, .16f, .94f); GUI.Box(new Rect(18, h - 78, w - 36, 60), GUIContent.none); GUI.color = Color.white;
+            if (GUI.Button(new Rect(34, h - 66, 145, 38), "НОВАЯ ПАРТИЯ")) ResetGame();
+            if (GUI.Button(new Rect(190, h - 66, 145, 38), playAgainstAI ? "РЕЖИМ: ИИ" : "РЕЖИМ: 2 ИГРОКА")) { playAgainstAI = !playAgainstAI; ResetGame(); }
+            if (GUI.Button(new Rect(346, h - 66, 125, 38), "ИИ: " + DifficultyLabel())) aiDepth = aiDepth % 4 + 1;
+            if (GUI.Button(new Rect(482, h - 66, 110, 38), "ОТМЕНИТЬ")) UndoMove();
+            if (GUI.Button(new Rect(605, h - 66, 120, 38), "КОПИЯ PGN")) CopyPgn();
+            GUI.Label(new Rect(735, h - 60, 225, 28), "Выберите фигуру, затем клетку.");
+            if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "ЗАЯВИТЬ НИЧЬЮ")) ClaimDraw();
+            if (gameOver && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "СЫГРАТЬ ЕЩЁ")) ResetGame();
+        }
         if (moveLog.Count > 0 && w > 800 && Screen.width > Screen.height) { GUI.color = new Color(.025f, .035f, .055f, .88f); GUI.Box(new Rect(w - 190, 110, 170, h - 210), GUIContent.none); GUI.color = Color.white; logScroll = GUI.BeginScrollView(new Rect(w - 182, 118, 154, h - 226), logScroll, new Rect(0, 0, 140, moveLog.Count * 23)); for (int i = 0; i < moveLog.Count; i++) GUI.Label(new Rect(4, i * 23, 135, 22), moveLog[i]); GUI.EndScrollView(); }
         if (promotionPending)
         {
