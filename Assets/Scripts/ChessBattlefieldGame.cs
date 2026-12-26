@@ -384,6 +384,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         arenaIndex = (arenaIndex + 1) % 3;
         ApplyArenaTheme();
         CreateArena();
+        SaveGame();
     }
 
     private void ApplyArenaTheme()
@@ -438,7 +439,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             float bw = (w - 68f) / 3f, y1 = h - 103f, y2 = h - 57f;
             if (GUI.Button(new Rect(26, y1, bw, 38), "НОВАЯ")) ResetGame();
             if (GUI.Button(new Rect(34 + bw, y1, bw, 38), playAgainstAI ? "РЕЖИМ: ИИ" : "2 ИГРОКА")) { playAgainstAI = !playAgainstAI; ResetGame(); }
-            if (GUI.Button(new Rect(42 + bw * 2f, y1, bw, 38), "ИИ: " + DifficultyLabel())) aiDepth = aiDepth % 4 + 1;
+            if (GUI.Button(new Rect(42 + bw * 2f, y1, bw, 38), "ИИ: " + DifficultyLabel())) { aiDepth = aiDepth % 4 + 1; SaveGame(); }
             if (GUI.Button(new Rect(26, y2, bw, 38), "ОТМЕНИТЬ")) UndoMove();
             if (GUI.Button(new Rect(34 + bw, y2, bw, 38), "КОПИЯ PGN")) CopyPgn();
             if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "НИЧЬЯ")) ClaimDraw();
@@ -451,7 +452,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             GUI.color = new Color(.08f, .11f, .16f, .94f); GUI.Box(new Rect(18, h - 78, w - 36, 60), GUIContent.none); GUI.color = Color.white;
             if (GUI.Button(new Rect(34, h - 66, 145, 38), "НОВАЯ ПАРТИЯ")) ResetGame();
             if (GUI.Button(new Rect(190, h - 66, 145, 38), playAgainstAI ? "РЕЖИМ: ИИ" : "РЕЖИМ: 2 ИГРОКА")) { playAgainstAI = !playAgainstAI; ResetGame(); }
-            if (GUI.Button(new Rect(346, h - 66, 125, 38), "ИИ: " + DifficultyLabel())) aiDepth = aiDepth % 4 + 1;
+            if (GUI.Button(new Rect(346, h - 66, 125, 38), "ИИ: " + DifficultyLabel())) { aiDepth = aiDepth % 4 + 1; SaveGame(); }
             if (GUI.Button(new Rect(482, h - 66, 110, 38), "ОТМЕНИТЬ")) UndoMove();
             if (GUI.Button(new Rect(605, h - 66, 120, 38), "КОПИЯ PGN")) CopyPgn();
             GUI.Label(new Rect(735, h - 60, 225, 28), "Выберите фигуру, затем клетку.");
