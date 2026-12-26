@@ -8,6 +8,7 @@ var selected := -1
 var legal:Array[Dictionary]=[]
 var piece_nodes:Array[Node3D]=[]
 var piece_by_square:Dictionary={}
+var hint_nodes:Array[MeshInstance3D]=[]
 var move_in_progress := false
 var board_root:Node3D
 var camera:Camera3D
@@ -119,12 +120,27 @@ func _button(parent,text_value,callback):
 func _refresh():
     for n in piece_nodes:
         if is_instance_valid(n): n.queue_free()
+    for hint in hint_nodes:
+        if is_instance_valid(hint): hint.queue_free()
+    hint_nodes.clear()
     piece_nodes.clear()
     piece_by_square.clear()
     for i in 64:
         var p=game.board[i]
         if p==0: continue
         var node=_piece_mesh(absi(p),p>0); node.position=Vector3(i%8-3.5,0.12,i/8-3.5); board_root.add_child(node); piece_nodes.append(node); piece_by_square[i]=node
+    if selected>=0:
+        var ring=MeshInstance3D.new()
+        var ring_mesh=BoxMesh.new(); ring_mesh.size=Vector3(0.94,0.035,0.94)
+        ring.mesh=ring_mesh; ring.position=Vector3(selected%8-3.5,0.085,selected/8-3.5)
+        ring.material_override=_mat(Color("#d8ad5e"),0.35,0.3)
+        board_root.add_child(ring); hint_nodes.append(ring)
+        for option in legal:
+            var marker=MeshInstance3D.new()
+            var marker_mesh=SphereMesh.new(); marker_mesh.radius=0.105; marker_mesh.height=0.21
+            marker.mesh=marker_mesh; marker.position=Vector3(option.to%8-3.5,0.18,option.to/8-3.5)
+            marker.material_override=_mat(Color("#e4bd70"),0.2,0.25)
+            board_root.add_child(marker); hint_nodes.append(marker)
     status_label.text=game.result_text() + ("  •  ИИ думает" if thinking else "")
     moves_label.text="ХОДЫ\n" + ", ".join(PackedStringArray(move_text.slice(maxi(0,move_text.size()-12),move_text.size())))
 
@@ -156,9 +172,9 @@ func _pick(pos:Vector2):
             if m.to==sq:
                 _play_move(m); return
     if p!=0 and side_of(p)==(1 if game.white_to_move else -1):
-        selected=sq; legal=game.legal_from(sq)
+        selected=sq; legal=game.legal_from(sq); _refresh()
     else:
-        selected=-1; legal.clear()
+        selected=-1; legal.clear(); _refresh()
 
 func _play_move(m:Dictionary):
     if move_in_progress: return
