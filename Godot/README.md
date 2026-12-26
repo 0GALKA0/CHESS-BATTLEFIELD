@@ -32,3 +32,34 @@ Procedural 3D board and pieces, legal move selection, core move rules, local min
 A captured piece now breaks apart into 22 small 3D fragments. The fragments burst outward and upward, spin independently, shrink, and fade away. The original model is removed after the burst. The same effect is used for ordinary captures and en-passant captures; the Bishop sniper shot is sequenced before the destruction burst.
 
 This is a procedural real-time effect built from 3D meshes and tweens, not a pre-rendered animation. It is committed but still requires an actual Godot runtime and device test.
+
+
+## Character and checkmate update — 2026-12-26
+
+The procedural battlefield characters were revised to match the current design brief:
+
+| Chess piece | Battlefield character | Distinctive look / equipment |
+|---|---|---|
+| Pawn | Light infantry swordsman | Light armor, short cape, one-handed sword |
+| Rook | Heavy shield guardian | Broad armor, large decorated shield, sword |
+| Knight | Mounted cavalry | Rider mounted on a warhorse; horse body, head, muzzle and four legs |
+| Bishop | Sniper | Armored marksman with long rifle and scope |
+| Queen | Legendary champion | Elite ornate armor, long cloak, tall crest/crown and oversized greatsword |
+| King | Field commander | Royal command armor, crown and sword |
+
+Both sides use the same silhouettes with separate light ivory/gold and dark charcoal/crimson materials.
+
+### Combat and checkmate animations
+
+- Pawn: quick forward sword strike.
+- Rook: heavy overhead slam.
+- Knight: mounted charge and horse leap.
+- Bishop: aim, firing pause, recoil and tracer.
+- Queen: broad greatsword sweep followed by a second cut.
+- King: decisive forward lunge.
+- Captured unit: 22-piece shatter burst.
+- Checkmate: the losing king falls, while the winning unit performs a victory pose.
+
+**Important limitation:** these characters are currently procedural meshes assembled from 3D primitives in Godot. They are more human-shaped and role-specific than the earlier chess-token silhouettes, but they are not yet detailed sculpted, skinned, externally rigged character assets. The horse and rider are currently a combined procedural assembly, not a separately rigged horse-and-rider animation system.
+
+**First-device-test status:** the source changes are committed, but no successful Godot/Android workflow run has been returned for the latest commit. The APK and in-game animations therefore remain unverified. Do not treat this update as a confirmed installable release until the build succeeds and the APK is tested on Android.
