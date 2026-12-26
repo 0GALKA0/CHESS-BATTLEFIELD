@@ -19,7 +19,7 @@ static class Tests
         p.LoadFen("4r1k1/8/8/8/8/8/4R3/4K3 w - - 0 1");Assert(p.GetLegalMovesFrom(ChessMove.ParseSquare("e2")).TrueForAll(m=>ChessMove.File(m.To)==4),"pinned rook cannot expose its king");
         p.LoadFen("k3r3/8/8/3pP3/8/8/8/4K3 w - d6 0 1");Assert(!p.GetLegalMoves().Exists(m=>m.ToString()=="e5d6"),"en-passant cannot expose the king");
         p.LoadFen("r3k2r/8/8/8/8/5r2/8/R3K2R w KQkq - 0 1");Assert(!p.GetLegalMoves().Exists(m=>m.ToString()=="e1g1"),"castling through an attacked square is illegal");
-        p.SetInitial();Assert(p.ToFen()=="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","FEN round-trip");Assert(p.RepetitionKey()=="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -","FEN repetition key");var ai=new ChessAi();var best=ai.FindBestMove(p,2);Assert(p.GetLegalMoves().Contains(best),"AI returns a legal move");Assert(ai.LastNodes>0,"AI searches nodes");
+        p.LoadFen("4k3/8/8/8/8/8/8/4K3 w - e6 0 1");Assert(p.RepetitionKey().EndsWith(" -"),"irrelevant en-passant target omitted from repetition key");p.LoadFen("4k3/8/8/8/8/8/8/4K3 w - - 150 1");Assert(p.IsDrawBySeventyFiveMoveRule(),"seventy-five-move automatic draw threshold");p.SetInitial();Assert(p.ToFen()=="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1","FEN round-trip");Assert(p.RepetitionKey()=="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -","FEN repetition key");var ai=new ChessAi();var best=ai.FindBestMove(p,2);Assert(p.GetLegalMoves().Contains(best),"AI returns a legal move");Assert(ai.LastNodes>0,"AI searches nodes");
         Console.WriteLine($"ALL TESTS PASSED: {checks}");
     }
 }
