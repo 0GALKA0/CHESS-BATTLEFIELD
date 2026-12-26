@@ -21,7 +21,7 @@ namespace ChessBattlefield.AI
         {
             if (++nodes > MaxNodes) return Evaluate(p) * (p.Turn == Side.White ? 1 : -1);
             var moves=p.GetLegalMoves();if(moves.Count==0)return p.IsInCheck(p.Turn)?-30000+ply:0;
-            if(p.IsDrawByFiftyMoveRule()||p.IsInsufficientMaterial())return 0;
+            if(p.IsDrawBySeventyFiveMoveRule()||p.IsInsufficientMaterial())return 0;
             if(depth<=0)return Quiescence(p,alpha,beta,ply,4);
             OrderMoves(p,moves);int best=-32000;
             foreach(var m in moves){var child=p.Clone();child.ApplyUnchecked(m);int score=-Search(child,depth-1,-beta,-alpha,ply+1);if(score>best)best=score;if(score>alpha)alpha=score;if(alpha>=beta)break;}
@@ -31,7 +31,7 @@ namespace ChessBattlefield.AI
         {
             if (++nodes > MaxNodes) return Evaluate(p) * (p.Turn == Side.White ? 1 : -1);
             var moves=p.GetLegalMoves();bool check=p.IsInCheck(p.Turn);if(moves.Count==0)return check?-30000+ply:0;
-            if(p.IsDrawByFiftyMoveRule()||p.IsInsufficientMaterial())return 0;
+            if(p.IsDrawBySeventyFiveMoveRule()||p.IsInsufficientMaterial())return 0;
             int stand=Evaluate(p)*(p.Turn==Side.White?1:-1);
             if(!check){if(stand>=beta)return beta;if(stand>alpha)alpha=stand;}
             if(remaining<=0)return stand;
