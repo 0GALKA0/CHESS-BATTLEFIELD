@@ -75,7 +75,8 @@ public sealed class BattleWarriorAnimator : MonoBehaviour
     {
         Vector3 start = transform.position;
         Vector3 forward = transform.forward;
-        float reach = pieceKind == 2 ? .72f : pieceKind == 6 ? .48f : pieceKind == 5 ? .58f : .42f;
+        float reach = pieceKind == 2 ? .72f : pieceKind == 4 ? .34f : pieceKind == 3 ? .28f : pieceKind == 6 ? .48f : pieceKind == 5 ? .58f : .42f;
+        float leapHeight = pieceKind == 2 ? .46f : 0f;
 
         // Wind-up: the fighter braces, draws the sword arm back and lowers its center of gravity.
         float t = 0f;
@@ -96,22 +97,23 @@ public sealed class BattleWarriorAnimator : MonoBehaviour
 
         // First strike: each chess rank gets a distinct silhouette and attack cadence.
         t = 0f;
-        float strikeDuration = pieceKind == 5 ? .48f : pieceKind == 2 ? .34f : .28f;
+        float strikeDuration = pieceKind == 4 ? .46f : pieceKind == 5 ? .48f : pieceKind == 2 ? .34f : pieceKind == 3 ? .38f : .28f;
         while (t < strikeDuration)
         {
             t += Time.deltaTime;
             float p = Mathf.Clamp01(t / strikeDuration);
             float swing = Mathf.Sin(p * Mathf.PI);
-            float armX = pieceKind == 4 ? -105f : pieceKind == 5 ? -118f : pieceKind == 6 ? -92f : -82f;
+            float armX = pieceKind == 4 ? -150f : pieceKind == 5 ? -118f : pieceKind == 6 ? -92f : pieceKind == 3 ? -72f : -82f;
             float armZ = pieceKind == 2 ? 18f : pieceKind == 5 ? -34f : -12f;
             Pose(hips, hipsRest, new Vector3(-5f, 22f * swing, 0f), swing);
             Pose(spine, spineRest, new Vector3(18f * swing, 12f * swing, 0f), swing);
             Pose(chest, chestRest, new Vector3(12f * swing, 0f, 0f), swing);
             Pose(rightArm, rightArmRest, new Vector3(armX * p, 0f, armZ * p), p);
             Pose(rightForearm, rightForearmRest, new Vector3(-35f * (1f - p), 0f, 0f), p);
-            Pose(leftArm, leftArmRest, new Vector3(28f * swing, 0f, 22f * swing), swing);
+            float offHand = pieceKind == 3 ? 76f : pieceKind == 5 ? 46f : 28f;
+            Pose(leftArm, leftArmRest, new Vector3(offHand * swing, 0f, (pieceKind == 3 ? 34f : 22f) * swing), swing);
             Pose(head, headRest, new Vector3(8f * swing, 0f, 0f), swing);
-            transform.position = start + forward * (reach * p);
+            transform.position = start + forward * (reach * p) + Vector3.up * (leapHeight * Mathf.Sin(p * Mathf.PI));
             yield return null;
         }
 
