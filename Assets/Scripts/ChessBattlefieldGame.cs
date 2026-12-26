@@ -127,12 +127,10 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         if (capturedSquare != to) victim = pieceViews[capturedSquare];
         if (victim != null)
         {
-            // A short cinematic capture beat; later art passes replace primitive pieces with rigged fighters.
             Vector3 savedCameraTarget = cameraTarget; float savedCameraDistance = cameraDistance;
-            cameraTarget = (SquarePosition(from) + SquarePosition(to)) * .5f; cameraDistance = Mathf.Min(cameraDistance, 9f); UpdateCamera();
+            cameraTarget = (SquarePosition(from) + SquarePosition(to)) * .5f; cameraDistance = Mathf.Min(cameraDistance, 8.6f); UpdateCamera();
             if (victim != null) victim.transform.localScale *= 0.9f;
-            yield return StartCoroutine(CaptureLunge(attacker, victim, movingPiece, from, to));
-            yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
+            yield return StartCoroutine(PlayCaptureSequence(attacker, victim, movingPiece, position[capturedSquare], from, to));
             Destroy(victim); pieceViews[capturedSquare] = null;
             cameraTarget = savedCameraTarget; cameraDistance = savedCameraDistance; UpdateCamera();
         }
@@ -168,10 +166,9 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             if (victim != null && mover != null)
             {
                 Vector3 savedTarget = cameraTarget; float savedDistance = cameraDistance;
-                cameraTarget = (SquarePosition(from) + SquarePosition(to)) * .5f; cameraDistance = Mathf.Min(cameraDistance, 9f); UpdateCamera();
+                cameraTarget = (SquarePosition(from) + SquarePosition(to)) * .5f; cameraDistance = Mathf.Min(cameraDistance, 8.6f); UpdateCamera();
                 victim.transform.localScale *= .9f;
-                yield return StartCoroutine(CaptureLunge(mover, victim, movingPiece, from, to));
-                yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
+                yield return StartCoroutine(PlayCaptureSequence(mover, victim, movingPiece, position[capturedSquare], from, to));
                 Destroy(victim); cameraTarget = savedTarget; cameraDistance = savedDistance; UpdateCamera();
             }
             if (victim != null) pieceViews[capturedSquare] = null;
@@ -189,6 +186,55 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     {
         string fen = position.ToFen(); positionHistory.Add(fen);
         string key = position.RepetitionKey(); repetition[key] = repetition.TryGetValue(key, out int count) ? count + 1 : 1;
+    }
+
+    private IEnumerator PlayCaptureSequence(GameObject attacker, GameObject victim, int movingPiece, int capturedPiece, int from, int to)
+    {
+        GameObject prefab = Resources.Load<GameObject>("BattleKnight");
+        if (prefab == null)
+        {
+            yield return StartCoroutine(CaptureLunge(attacker, victim, movingPiece, from, to));
+            yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
+            yield break;
+        }
+
+        Vector3 attackPosition = SquarePosition(from) + Vector3.up * .02f;
+        Vector3 defendPosition = SquarePosition(to) + Vector3.up * .02f;
+        Quaternion attackFacing = movingPiece > 0 ? Quaternion.Euler(0f, 0f, 0f) : Quaternion.Euler(0f, 180f, 0f);
+        Quaternion defendFacing = movingPiece > 0 ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.Euler(0f, 0f, 0f);
+        GameObject attackerWarrior = Instantiate(prefab, attackPosition, attackFacing);
+        GameObject defenderWarrior = Instantiate(prefab, defendPosition, defendFacing);
+        attackerWarrior.name = "Battle Fighter — Attacker";
+        defenderWarrior.name = "Battle Fighter — Defender";
+        attackerWarrior.transform.localScale = Vector3.one * .58f;
+        defenderWarrior.transform.localScale = Vector3.one * .58f;
+        TintWarrior(attackerWarrior, movingPiece > 0);
+        TintWarrior(defenderWarrior, capturedPiece > 0);
+
+        BattleWarriorAnimator attackAnimation = attackerWarrior.GetComponent<BattleWarriorAnimator>();
+        if (attackAnimation == null) attackAnimation = attackerWarrior.AddComponent<BattleWarriorAnimator>();
+        BattleWarriorAnimator defendAnimation = defenderWarrior.GetComponent<BattleWarriorAnimator>();
+        if (defendAnimation == null) defendAnimation = defenderWarrior.AddComponent<BattleWarriorAnimator>();
+
+        Coroutine attack = StartCoroutine(attackAnimation.PlayAttack(System.Math.Abs(movingPiece)));
+        Coroutine defend = StartCoroutine(defendAnimation.PlayDefeat((defendPosition - attackPosition).normalized));
+        yield return attack;
+        yield return defend;
+        yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
+        Destroy(attackerWarrior);
+        Destroy(defenderWarrior);
+    }
+
+    private void TintWarrior(GameObject warrior, bool white)
+    {
+        Renderer[] renderers = warrior.GetComponentsInChildren<Renderer>(true);
+        Color tint = white ? new Color(.88f, .84f, .73f) : new Color(.16f, .19f, .25f);
+        foreach (Renderer renderer in renderers)
+        {
+            if (renderer == null) continue;
+            Material material = renderer.material;
+            material.color = Color.Lerp(material.color, tint, .58f);
+        }
     }
 
     private IEnumerator CaptureLunge(GameObject attacker, GameObject victim, int movingPiece, int from, int to)
