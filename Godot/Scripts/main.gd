@@ -125,21 +125,42 @@ func _piece_mesh(kind:int, white:bool) -> Node3D:
             for x in [-0.16,0.16]:
                 _add_sphere(root,0.06,1.68,steel)
             _add_box(root,Vector3(0.62,0.18,0.10),Vector3(0.0,1.35,0.0),steel)
-        6: # King — field commander with crown and royal sword
-            _add_humanoid(root,armor,trim,dark,skin,0.0,0.0)
-            _add_sword(root,steel,Vector3(0.46,0.82,0.0),-0.12,0.82)
-            _add_box(root,Vector3(0.38,0.18,0.12),Vector3(0.0,1.52,0.0),trim)
-            _add_box(root,Vector3(0.10,0.22,0.10),Vector3(0.0,1.69,0.0),trim)
-            _add_box(root,Vector3(0.28,0.08,0.10),Vector3(0.0,1.63,0.0),trim)
+        6: # King — opulent sovereign in ceremonial battle armor
+            var royal_head=_add_humanoid(root,armor,trim,dark,skin,0.0,0.0)
+            royal_head.name="RoyalHead"
+            # Broad royal mantle and layered, jewel-trimmed breastplate.
+            _add_box(root,Vector3(0.64,0.70,0.16),Vector3(0.0,0.78,0.23),dark)
+            _add_box(root,Vector3(0.52,0.58,0.09),Vector3(0.0,0.80,0.32),trim)
+            _add_box(root,Vector3(0.42,0.48,0.06),Vector3(0.0,0.82,0.38),armor)
+            _add_box(root,Vector3(0.18,0.34,0.08),Vector3(0.0,0.82,0.43),steel)
+            for x in [-0.31,0.31]:
+                _add_sphere(root,0.12,1.02,trim)
+            # Long royal cloak with a gold border.
+            _add_box(root,Vector3(0.62,0.92,0.10),Vector3(0.0,0.78,-0.22),dark)
+            _add_box(root,Vector3(0.07,0.88,0.035),Vector3(-0.27,0.78,-0.16),trim)
+            _add_box(root,Vector3(0.07,0.88,0.035),Vector3(0.27,0.78,-0.16),trim)
+            # Tall crown, set with a central jewel and raised points.
+            _add_box(royal_head,Vector3(0.34,0.10,0.28),Vector3(0.0,0.15,0.0),trim)
+            _add_box(royal_head,Vector3(0.08,0.23,0.08),Vector3(0.0,0.28,0.0),trim)
+            for x in [-0.13,0.13]:
+                _add_box(royal_head,Vector3(0.055,0.18,0.07),Vector3(x,0.24,0.0),trim)
+            _add_sphere(royal_head,0.055,0.20,steel)
+            # Royal sword with a broad crossguard and jeweled pommel.
+            _add_sword(root,steel,Vector3(0.49,0.84,0.0),-0.12,0.92)
+            _add_box(root,Vector3(0.32,0.07,0.10),Vector3(0.49,0.43,0.0),trim)
+            _add_sphere(root,0.075,0.34,trim)
     return root
 
 func _add_humanoid(root,armor,trim,dark,skin,offset_y:float=0.0,unused:float=0.0):
     _add_capsule(root,0.13,0.40,Vector3(0.0,0.82+offset_y,0.0),armor)
     _add_box(root,Vector3(0.36,0.38,0.23),Vector3(0.0,0.92+offset_y,0.0),armor)
     _add_box(root,Vector3(0.40,0.12,0.25),Vector3(0.0,0.76+offset_y,0.0),trim)
-    _add_sphere(root,0.14,1.22+offset_y,skin)
-    _add_box(root,Vector3(0.27,0.18,0.24),Vector3(0.0,1.25+offset_y,0.0),armor)
-    _add_box(root,Vector3(0.20,0.08,0.20),Vector3(0.0,1.37+offset_y,0.0),trim)
+    var head=Node3D.new()
+    head.position=Vector3(0.0,1.22+offset_y,0.0)
+    root.add_child(head)
+    _add_sphere(head,0.14,0.0,skin)
+    _add_box(head,Vector3(0.27,0.18,0.24),Vector3(0.0,0.03,0.0),armor)
+    _add_box(head,Vector3(0.20,0.08,0.20),Vector3(0.0,0.15,0.0),trim)
     for x in [-0.23,0.23]:
         _add_capsule(root,0.075,0.40,Vector3(x,0.91+offset_y,0.0),armor)
         _add_sphere(root,0.075,0.70+offset_y,skin)
@@ -147,6 +168,7 @@ func _add_humanoid(root,armor,trim,dark,skin,offset_y:float=0.0,unused:float=0.0
         _add_capsule(root,0.085,0.42,Vector3(x,0.30+offset_y,0.0),dark)
         _add_box(root,Vector3(0.17,0.10,0.28),Vector3(x,0.08+offset_y,0.04),trim)
     _add_box(root,Vector3(0.18,0.10,0.28),Vector3(0.0,1.03+offset_y,0.16),trim)
+    return head
 
 func _add_capsule(root,radius:float,height:float,pos:Vector3,mat):
     var n=MeshInstance3D.new()
@@ -263,7 +285,12 @@ func _play_move(m:Dictionary):
     if game.result_text().begins_with("МАТ"):
         await _play_checkmate_scene(m.from,m.to)
         return
-    if ai_enabled and not game.white_to_move and not game.result_text().begins_with("ПАТ"):
+    if game.result_text().begins_with("ПАТ"):
+        await _play_stalemate_scene()
+        return
+    if game.in_check(game.white_to_move):
+        await _play_check_scene()
+    if ai_enabled and not game.white_to_move:
         _ai_turn()
 
 func _animate_piece_move(m:Dictionary,kind:int,capture:bool):
@@ -321,6 +348,44 @@ func _ai_turn():
     _refresh()
     if game.result_text().begins_with("МАТ"):
         await _play_checkmate_scene(best.from,best.to)
+    elif game.result_text().begins_with("ПАТ"):
+        await _play_stalemate_scene()
+    elif game.in_check(game.white_to_move):
+        await _play_check_scene()
+
+func _play_check_scene():
+    # The threatened monarch visibly catches the incoming danger on his guard.
+    var king_sq=game.king_square(game.white_to_move)
+    var king_node:Node3D=piece_by_square.get(king_sq)
+    if is_instance_valid(king_node) and king_node is PieceMotion:
+        var block=king_node.play_check_block()
+        await block.finished
+
+func _play_stalemate_scene():
+    # A draw by stalemate is staged as a ring of enemy units closing around the king.
+    var king_sq=game.king_square(game.white_to_move)
+    var king_node:Node3D=piece_by_square.get(king_sq)
+    if not is_instance_valid(king_node):
+        return
+    var origin=Vector3(king_sq%8-3.5,0.12,king_sq/8-3.5)
+    var guards:Array[Node3D]=[]
+    for sq in 64:
+        var p=game.board[sq]
+        if p!=0 and side_of(p)!=side_of(game.board[king_sq]) and absi(p)!=6:
+            var dx=absf(float(sq%8-king_sq%8))
+            var dy=absf(float(sq/8-king_sq/8))
+            if maxf(dx,dy)<=2.0:
+                var guard:Node3D=piece_by_square.get(sq)
+                if is_instance_valid(guard):
+                    guards.append(guard)
+    var tween=create_tween()
+    tween.set_parallel(true)
+    for guard in guards:
+        var toward=(origin-guard.position).normalized()
+        tween.tween_property(guard,"position",guard.position+toward*0.10,0.42)
+    tween.tween_property(king_node,"rotation:y",king_node.rotation.y+0.28,0.42)
+    await tween.finished
+    status_label.text="ПАТ — КОРОЛЬ ОКРУЖЁН. НИЧЬЯ"
 
 func _play_checkmate_scene(winner_from:int,winner_to:int):
     status_label.text=game.result_text()
@@ -328,6 +393,33 @@ func _play_checkmate_scene(winner_from:int,winner_to:int):
     var king_node:Node3D=piece_by_square.get(losing_king_sq)
     var winner_node:Node3D=piece_by_square.get(winner_to)
     if is_instance_valid(king_node) and king_node is PieceMotion:
+        # A detached crowned head arcs away as the monarch falls.
+        var head=king_node.get_node_or_null("RoyalHead")
+        if is_instance_valid(head):
+            var detached=MeshInstance3D.new()
+            var head_mesh=SphereMesh.new()
+            head_mesh.radius=0.15
+            head_mesh.height=0.30
+            detached.mesh=head_mesh
+            detached.material_override=_mat(Color("#e9dfc9") if king_node.get("is_white") else Color("#202638"),0.55,0.25)
+            detached.position=head.global_position
+            board_root.add_child(detached)
+            var crown=MeshInstance3D.new()
+            var crown_mesh=BoxMesh.new()
+            crown_mesh.size=Vector3(0.34,0.09,0.27)
+            crown.mesh=crown_mesh
+            crown.position=detached.position+Vector3(0,0.16,0)
+            crown.material_override=_mat(Color("#d4ad63") if king_node.get("is_white") else Color("#a92e3c"),0.85,0.18)
+            board_root.add_child(crown)
+            head.visible=false
+            var sever=create_tween()
+            sever.set_trans(Tween.TRANS_CUBIC)
+            sever.set_ease(Tween.EASE_OUT)
+            sever.tween_property(detached,"position",detached.position+Vector3(0.42,0.70,0.12),0.38)
+            sever.parallel().tween_property(detached,"rotation",Vector3(3.2,0.8,2.4),0.38)
+            sever.parallel().tween_property(crown,"position",crown.position+Vector3(0.50,0.95,0.10),0.42)
+            sever.parallel().tween_property(crown,"rotation",Vector3(2.4,0.4,2.0),0.42)
+            await sever.finished
         var fall=king_node.play_checkmate_fall()
         await fall.finished
     if is_instance_valid(winner_node) and winner_node is PieceMotion:
