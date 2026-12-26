@@ -126,8 +126,20 @@ def decorate(kind, faction, x, material):
         add_primitive("CONE", prefix+"EarB", (x+.12,-.01,1.31), (.09,.09,.22), material, (0, math.radians(12), 0))
         add_primitive("CUBE", prefix+"Mane", (x,-.15,.94), (.16,.13,.39), gold, (math.radians(-18),0,0))
     elif kind == "Bishop":
+        # Sniper bishop: a long precision rifle with a telescopic sight, stock and bipod.
+        # The mitre silhouette remains visible above the weapon.
         add_primitive("SPHERE", prefix+"Orb", (x,0,1.26), (.14,.14,.18), gold)
         add_primitive("CUBE", prefix+"MitreCut", (x,0,1.26), (.045,.31,.045), material, (0,0,math.radians(35)))
+        add_primitive("CUBE", prefix+"RifleStock", (x,-.245,.78), (.15,.30,.13), material, (math.radians(-8),0,0))
+        add_primitive("CUBE", prefix+"RifleReceiver", (x,-.43,.83), (.18,.24,.14), gold)
+        add_primitive("CYLINDER", prefix+"RifleBarrel", (x,-.70,.85), (.065,.065,.58), material, (math.radians(90),0,0))
+        add_primitive("CYLINDER", prefix+"MuzzleBrake", (x,-1.00,.85), (.09,.09,.09), gold, (math.radians(90),0,0))
+        add_primitive("CUBE", prefix+"ScopeMount", (x,-.48,.96), (.055,.08,.12), gold)
+        add_primitive("CYLINDER", prefix+"ScopeTube", (x,-.52,1.035), (.055,.055,.27), material, (math.radians(90),0,0))
+        add_primitive("CYLINDER", prefix+"ScopeLensFront", (x,-.66,1.035), (.075,.075,.025), gold, (math.radians(90),0,0))
+        add_primitive("CYLINDER", prefix+"ScopeLensRear", (x,-.38,1.035), (.065,.065,.025), gold, (math.radians(90),0,0))
+        add_primitive("CUBE", prefix+"BipodLeft", (x-.10,-.62,.65), (.035,.035,.28), gold, (math.radians(-18),0,0))
+        add_primitive("CUBE", prefix+"BipodRight", (x+.10,-.62,.65), (.035,.035,.28), gold, (math.radians(-18),0,0))
     elif kind == "Queen":
         for i in range(8):
             a = i * math.tau / 8
