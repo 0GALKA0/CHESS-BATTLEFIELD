@@ -224,10 +224,12 @@ func _play_move(m:Dictionary):
 
 func _animate_piece_move(m:Dictionary,kind:int,capture:bool):
     var from_sq:int=m.from; var to_sq:int=m.to
-    var start=Vector3(from_sq%8-3.5,0.12,from_sq/8-3.5)
     var finish=Vector3(to_sq%8-3.5,0.12,to_sq/8-3.5)
     var attacker:Node3D=piece_by_square.get(from_sq)
-    var defender:Node3D=piece_by_square.get(to_sq)
+    var capture_sq=to_sq
+    if kind==1 and game.ep_square==to_sq and game.board[to_sq]==0:
+        capture_sq=to_sq+8 if mover_side(from_sq) else to_sq-8
+    var defender:Node3D=piece_by_square.get(capture_sq)
     if capture and is_instance_valid(attacker) and attacker is PieceMotion:
         var attack_tween=attacker.play_attack(finish,0.48 if kind==3 else 0.42)
         if kind==3:
@@ -235,12 +237,7 @@ func _animate_piece_move(m:Dictionary,kind:int,capture:bool):
             _sniper_fx(from_sq,to_sq)
         await attack_tween.finished
         if is_instance_valid(defender):
-            var fall=create_tween()
-            fall.set_trans(Tween.TRANS_BACK)
-            fall.tween_property(defender,"rotation:z",PI*0.48,0.20)
-            fall.parallel().tween_property(defender,"position:y",-0.12,0.20)
-            fall.tween_property(defender,"scale",Vector3(0.05,0.05,0.05),0.18)
-            await fall.finished
+            _shatter_piece(defender,Vector3(capture_sq%8-3.5,0.42,capture_sq/8-3.5))
         _capture_fx(Vector3(finish.x,0.3,finish.z),kind)
     elif is_instance_valid(attacker):
         var move=create_tween()
@@ -307,6 +304,43 @@ func _evaluate(pos) -> float:
     return score if pos.white_to_move else -score
 
 func side_of(v): return 1 if v>0 else (-1 if v<0 else 0)
+
+
+func _shatter_piece(victim:Node3D, origin:Vector3):
+    # A captured piece breaks into many independently flying fragments.
+    var source_color=Color("#e9dfc9") if victim.get("is_white") else Color("#202638")
+    if victim.has_meta("piece_color"):
+        source_color=victim.get_meta("piece_color")
+    var shard_count=22
+    for i in shard_count:
+        var shard=MeshInstance3D.new()
+        var mesh=BoxMesh.new()
+        var sx=randf_range(0.045,0.12)
+        mesh.size=Vector3(sx,randf_range(0.045,0.14),randf_range(0.045,0.12))
+        shard.mesh=mesh
+        shard.position=origin+Vector3(randf_range(-0.18,0.18),randf_range(0.05,0.9),randf_range(-0.18,0.18))
+        var material=StandardMaterial3D.new()
+        var tint=source_color.lerp(Color("#c69a50"),randf_range(0.0,0.28))
+        material.albedo_color=tint
+        material.metallic=0.5
+        material.roughness=0.28
+        material.transparency=BaseMaterial3D.TRANSPARENCY_ALPHA
+        shard.material_override=material
+        board_root.add_child(shard)
+        var direction=Vector3(randf_range(-1.0,1.0),randf_range(0.25,1.45),randf_range(-1.0,1.0)).normalized()
+        var distance=randf_range(0.65,1.65)
+        var destination=shard.position+direction*distance+Vector3(0,randf_range(0.25,0.8),0)
+        var duration=randf_range(0.48,0.88)
+        var tween=create_tween()
+        tween.set_parallel(true)
+        tween.set_trans(Tween.TRANS_QUAD)
+        tween.set_ease(Tween.EASE_OUT)
+        tween.tween_property(shard,"position",destination,duration)
+        tween.tween_property(shard,"rotation",Vector3(randf_range(-8,8),randf_range(-8,8),randf_range(-8,8)),duration)
+        tween.tween_property(shard,"scale",Vector3.ZERO,duration)
+        tween.tween_property(material,"albedo_color",Color(tint.r,tint.g,tint.b,0.0),duration)
+        tween.chain().tween_callback(shard.queue_free)
+    victim.queue_free()
 
 func _capture_fx(point:Vector3,kind:int):
     var flash=MeshInstance3D.new(); var s=SphereMesh.new(); s.radius=0.2; s.height=0.4; flash.mesh=s; flash.position=point; flash.material_override=_mat(Color("#ffb34f"),0.4); board_root.add_child(flash)
