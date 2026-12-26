@@ -14,7 +14,7 @@ static class Tests
         p.LoadFen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1");Assert(p.GetLegalMoves().Exists(m=>m.ToString()=="e5d6"),"en passant capture available");Assert(p.TryMakeMove(p.GetLegalMoves().Find(m=>m.ToString()=="e5d6")),"en passant executes");Assert(p[3,4]==0&&p[3,5]==1,"en passant removes captured pawn");
         p.LoadFen("7k/P7/8/8/8/8/8/7K w - - 0 1");var promos=p.GetLegalMoves();Assert(promos.Exists(m=>m.ToString()=="a7a8q")&&promos.Exists(m=>m.ToString()=="a7a8n"),"promotion choices generated");Assert(p.TryMakeMove(promos.Find(m=>m.ToString()=="a7a8n"))&&p[0,7]==2,"knight promotion executes");
         p.LoadFen("7k/6Q1/6K1/8/8/8/8/8 b - - 0 1");Assert(p.IsCheckmate(),"checkmate detected");p.LoadFen("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1");Assert(p.IsStalemate(),"stalemate detected");
-        p.SetInitial();Assert(p.RepetitionKey()=="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -","FEN repetition key");var ai=new ChessAi();var best=ai.FindBestMove(p,2);Assert(p.GetLegalMoves().Contains(best),"AI returns a legal move");Assert(ai.LastNodes>0,"AI searches nodes");
+        p.SetInitial();Console.WriteLine("KEY="+p.RepetitionKey());Assert(p.RepetitionKey()=="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -","FEN repetition key");var ai=new ChessAi();var best=ai.FindBestMove(p,2);Assert(p.GetLegalMoves().Contains(best),"AI returns a legal move");Assert(ai.LastNodes>0,"AI searches nodes");
         Console.WriteLine($"ALL TESTS PASSED: {checks}");
     }
 }
