@@ -49,7 +49,13 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void Start()
     {
-        CreateMaterials(); CreateCamera(); CreateBoard(); CreateLighting(); ApplyArenaTheme(); CreateArena(); CreatePieces(); RecordPosition(); UpdateStatus();
+        CreateMaterials(); CreateCamera(); CreateBoard(); CreateLighting();
+        bool restored = LoadSavedGame();
+        ApplyArenaTheme(); CreateArena(); CreatePieces();
+        if (!restored) { RecordPosition(); UpdateStatus(); }
+        else if (gameOver && gameResult == "1/2-1/2") status = "НИЧЬЯ — ПРЕТЕНЗИЯ ПРИНЯТА";
+        else UpdateStatus();
+        if (!gameOver && playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
 
     private void Update()
@@ -515,14 +521,62 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private void ClaimDraw()
     {
         if (!CanClaimDraw() || gameOver) return;
-        gameOver = true; gameResult = "1/2-1/2"; busy = false; status = "НИЧЬЯ — ПРЕТЕНЗИЯ ПРИНЯТА"; ClearSelection();
+        gameOver = true; gameResult = "1/2-1/2"; busy = false; status = "НИЧЬЯ — ПРЕТЕНЗИЯ ПРИНЯТА"; ClearSelection(); SaveGame();
+    }
+
+    private const string SavePrefix = "CHESS_BATTLEFIELD_";
+
+    private void SaveGame()
+    {
+        PlayerPrefs.SetString(SavePrefix + "history", string.Join("\n", positionHistory));
+        PlayerPrefs.SetString(SavePrefix + "moves", string.Join("\n", moveLog));
+        PlayerPrefs.SetInt(SavePrefix + "aiMode", playAgainstAI ? 1 : 0);
+        PlayerPrefs.SetInt(SavePrefix + "aiDepth", aiDepth);
+        PlayerPrefs.SetInt(SavePrefix + "arena", arenaIndex);
+        PlayerPrefs.SetInt(SavePrefix + "gameOver", gameOver ? 1 : 0);
+        PlayerPrefs.SetString(SavePrefix + "result", gameResult);
+        PlayerPrefs.Save();
+    }
+
+    private bool LoadSavedGame()
+    {
+        string key = SavePrefix + "history";
+        if (!PlayerPrefs.HasKey(key)) return false;
+        try
+        {
+            string[] savedHistory = PlayerPrefs.GetString(key, "").Split(new[] { '\\n' }, System.StringSplitOptions.RemoveEmptyEntries);
+            if (savedHistory.Length == 0) return false;
+            positionHistory.Clear(); positionHistory.AddRange(savedHistory);
+            position.LoadFen(positionHistory[positionHistory.Count - 1]);
+            moveLog.Clear();
+            moveLog.AddRange(PlayerPrefs.GetString(SavePrefix + "moves", "").Split(new[] { '\\n' }, System.StringSplitOptions.RemoveEmptyEntries));
+            playAgainstAI = PlayerPrefs.GetInt(SavePrefix + "aiMode", 1) == 1;
+            aiDepth = Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix + "aiDepth", 2), 1, 4);
+            arenaIndex = Mathf.Clamp(PlayerPrefs.GetInt(SavePrefix + "arena", 0), 0, 2);
+            gameOver = PlayerPrefs.GetInt(SavePrefix + "gameOver", 0) == 1;
+            gameResult = PlayerPrefs.GetString(SavePrefix + "result", "*");
+            repetition.Clear();
+            foreach (string fen in positionHistory)
+            {
+                var snapshot = new ChessPosition(); snapshot.LoadFen(fen);
+                string repetitionKey = snapshot.RepetitionKey();
+                repetition[repetitionKey] = repetition.TryGetValue(repetitionKey, out int count) ? count + 1 : 1;
+            }
+            return true;
+        }
+        catch
+        {
+            position.SetInitial(); positionHistory.Clear(); moveLog.Clear(); repetition.Clear();
+            PlayerPrefs.DeleteKey(SavePrefix + "history");
+            return false;
+        }
     }
 
     private void ResetGame()
     {
         StopAllCoroutines(); busy = false; gameOver = false; gameResult = "*"; promotionPending = false; position.SetInitial(); ClearSelection(); moveLog.Clear(); repetition.Clear(); positionHistory.Clear();
         for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
-        CreatePieces(); RecordPosition(); UpdateStatus(); if (playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
+        CreatePieces(); RecordPosition(); UpdateStatus(); SaveGame(); if (playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
 }
 
