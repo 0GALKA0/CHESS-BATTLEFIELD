@@ -92,3 +92,13 @@ The final move should briefly slow down, show the decisive strike, play a unique
 
 ### Technical requirement before claiming this is complete
 The current Godot prototype uses root-node tweens and primitive meshes. Those cannot deliver authentic For Honor-like limb, weapon, horse gait, parry or contact animation. The next production step is to replace the prototype meshes with properly rigged humanoid/horse GLB assets, add AnimationPlayer/AnimationTree state machines and retarget authored or licensed motion clips. The current root-level attack/fall tweens are placeholders only; this section is the target specification, not a claim that the full system is already implemented or tested.
+
+
+## Royal King and special game-state scenes — 2026-12-26
+
+- The King now has a more opulent sovereign silhouette: layered ceremonial breastplate, broad mantle, long cloak with gold edging, raised crown details, jewel accents and a larger royal sword.
+- Check is now shown explicitly in the status text and triggers a short defensive guard reaction on the threatened King.
+- Checkmate now stages a decisive decapitation-style defeat beat: a separate crowned head prop arcs away, then the King falls; the winning piece performs its victory pose.
+- Stalemate now triggers a surrounding scene: nearby enemy units close in slightly while the trapped King turns to look around. The result remains a draw.
+
+These scenes are procedural approximations built from primitive meshes and root transforms. The detached head is a stylized head prop, not a detailed gore model. The project still needs Godot runtime validation; no successful Android build or device test is confirmed.
