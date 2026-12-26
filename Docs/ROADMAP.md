@@ -16,7 +16,8 @@
 - [ ] Build and test Android APK and Windows player
 
 ## Milestone 2 — production chess presentation
-- [ ] Sculpted, optimized faction-specific piece models
+- [x] Procedural faction-specific piece mesh generator with 12 individual FBX exports (Blender run not yet validated)
+- [ ] Sculpted, optimized faction-specific production models
 - [ ] Rigged fighter variants and bespoke idle / move / capture animations
 - [ ] Cinematic camera cuts, hit reactions, particles and sound
 - [x] Three selectable arena palettes: castle, dark arena and snow kingdom
