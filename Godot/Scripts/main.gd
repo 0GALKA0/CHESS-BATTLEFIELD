@@ -119,7 +119,7 @@ func _refresh():
         if p==0: continue
         var node=_piece_mesh(absi(p),p>0); node.position=Vector3(i%8-3.5,0.12,i/8-3.5); board_root.add_child(node); piece_nodes.append(node)
     status_label.text=game.result_text() + ("  •  ИИ думает" if thinking else "")
-    moves_label.text="ХОДЫ\n" + "   ".join(move_text.slice(maxi(0,move_text.size()-12),move_text.size()))
+    moves_label.text="ХОДЫ\n" + ", ".join(PackedStringArray(move_text.slice(maxi(0,move_text.size()-12),move_text.size())))
 
 func _new_game():
     game.reset(); selected=-1; legal.clear(); move_text.clear(); thinking=false; _refresh()
@@ -148,7 +148,7 @@ func _pick(pos:Vector2):
         for m in legal:
             if m.to==sq:
                 _play_move(m); return
-    if p!=0 and signi(p)==(1 if game.white_to_move else -1):
+    if p!=0 and side_of(p)==(1 if game.white_to_move else -1):
         selected=sq; legal=game.legal_from(sq)
     else:
         selected=-1; legal.clear()
@@ -204,10 +204,10 @@ func _minimax(pos,depth:int,alpha:float,beta:float) -> float:
 func _evaluate(pos) -> float:
     var score=0.0
     for p in pos.board:
-        if p!=0: score+=signi(p)*VALUES[absi(p)]
+        if p!=0: score+=side_of(p)*VALUES[absi(p)]
     return score if pos.white_to_move else -score
 
-func signi(v): return 1 if v>0 else (-1 if v<0 else 0)
+func side_of(v): return 1 if v>0 else (-1 if v<0 else 0)
 
 func _capture_fx(point:Vector3,kind:int):
     var flash=MeshInstance3D.new(); var s=SphereMesh.new(); s.radius=0.2; s.height=0.4; flash.mesh=s; flash.position=point; flash.material_override=_mat(Color("#ffb34f"),0.4); board_root.add_child(flash)
