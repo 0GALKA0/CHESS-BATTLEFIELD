@@ -260,7 +260,10 @@ func _play_move(m:Dictionary):
     game.make_move(m)
     move_text.append(("Белые: " if mover>0 else "Чёрные: ")+_san_stub(m))
     selected=-1; legal.clear(); move_in_progress=false; _refresh()
-    if ai_enabled and not game.white_to_move and not game.result_text().begins_with("МАТ") and not game.result_text().begins_with("ПАТ"):
+    if game.result_text().begins_with("МАТ"):
+        await _play_checkmate_scene(m.from,m.to)
+        return
+    if ai_enabled and not game.white_to_move and not game.result_text().begins_with("ПАТ"):
         _ai_turn()
 
 func _animate_piece_move(m:Dictionary,kind:int,capture:bool):
@@ -316,6 +319,20 @@ func _ai_turn():
         game.make_move(best); move_text.append("Чёрные: "+_san_stub(best))
         move_in_progress=false
     _refresh()
+    if game.result_text().begins_with("МАТ"):
+        await _play_checkmate_scene(best.from,best.to)
+
+func _play_checkmate_scene(winner_from:int,winner_to:int):
+    status_label.text=game.result_text()
+    var losing_king_sq=game.king_square(game.white_to_move)
+    var king_node:Node3D=piece_by_square.get(losing_king_sq)
+    var winner_node:Node3D=piece_by_square.get(winner_to)
+    if is_instance_valid(king_node) and king_node is PieceMotion:
+        var fall=king_node.play_checkmate_fall()
+        await fall.finished
+    if is_instance_valid(winner_node) and winner_node is PieceMotion:
+        var victory=winner_node.play_victory_pose()
+        await victory.finished
 
 func _find_best_move(pos,depth:int) -> Dictionary:
     var moves=pos.legal_moves()
