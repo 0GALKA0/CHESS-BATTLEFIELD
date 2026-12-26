@@ -117,7 +117,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             if (victim != null) victim.transform.localScale *= 0.9f;
             float t = 0f;
             while (t < 0.22f) { t += Time.deltaTime; attacker.transform.position = Vector3.Lerp(start, target, Mathf.Clamp01(t / 0.22f)); yield return null; }
-            yield return StartCoroutine(CaptureImpact(target));
+            yield return StartCoroutine(CaptureImpact(SquarePosition(to)));
             Destroy(victim); pieceViews[capturedSquare] = null;
             cameraTarget = savedCameraTarget; cameraDistance = savedCameraDistance; UpdateCamera();
         }
