@@ -25,3 +25,10 @@ Procedural 3D board and pieces, legal move selection, core move rules, local min
 - Castle, Dark and Snow palettes now change board tile colors and arena pillars.
 
 **Verification warning:** these changes have been committed, but this environment has not run the Godot editor or Android exporter. Treat the build as unverified until the GitHub Actions workflow completes successfully and the APK is installed and tested on a device. The current rules smoke test is a starting-position / e2-e4 regression check, not a complete chess-rules certification.
+
+
+### Capture death effect
+
+A captured piece now breaks apart into 22 small 3D fragments. The fragments burst outward and upward, spin independently, shrink, and fade away. The original model is removed after the burst. The same effect is used for ordinary captures and en-passant captures; the Bishop sniper shot is sequenced before the destruction burst.
+
+This is a procedural real-time effect built from 3D meshes and tweens, not a pre-rendered animation. It is committed but still requires an actual Godot runtime and device test.
