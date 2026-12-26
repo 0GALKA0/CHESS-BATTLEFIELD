@@ -15,7 +15,7 @@ namespace UnityEngine
  public class MonoBehaviour:Behaviour { protected Coroutine StartCoroutine(IEnumerator r)=>new Coroutine(); protected void StopAllCoroutines(){} }
  public sealed class Coroutine{}
  public class GameObject:Object {
-  readonly List<Component> components=new List<Component>(); public string name,tag; public Transform transform{get;}
+  readonly List<Component> components=new List<Component>(); public string tag; public Transform transform{get;}
   public GameObject(string name="GameObject"){this.name=name;transform=new Transform();transform.gameObject=this;}
   public T AddComponent<T>() where T:Component,new(){var c=new T();c.gameObject=this;components.Add(c);if(c is Camera cam)Camera.main=cam;return c;}
   public T GetComponent<T>() where T:class{foreach(var c in components)if(c is T t)return t;return null;}
