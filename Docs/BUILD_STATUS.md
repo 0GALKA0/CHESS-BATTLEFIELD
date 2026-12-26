@@ -6,7 +6,9 @@ Last verified source milestone:
 - Tests cover pins, castling through attacked squares, en-passant legality, promotion, checkmate, stalemate, FEN serialization, effective en-passant repetition identity, the 75-move threshold, SAN check/capture/castling/promotion/disambiguation and PGN export.
 - Repetition identity now ignores an en-passant target when no legal en-passant capture exists. Threefold repetition and the 50-move rule are claimable in-game; fivefold repetition and the 75-move rule end the game automatically.
 - The standalone AI returns a legal move, finds a tested mate-in-one and uses a transposition table to reduce repeated alpha-beta search. Move history is displayed in SAN and can be copied as PGN. Three arena themes (dark, castle, snow) are selectable, with theme-specific palettes and landmark geometry.
-- The Unity runtime controller and Editor scene-bootstrap scripts compile against a small compile-time Unity API stub surface.
+- The Unity runtime controller, dedicated board components and Editor scene-bootstrap scripts compile against a small compile-time Unity API stub surface.
+- Matches automatically save and resume through PlayerPrefs, including move history, result, arena and AI settings; saving also runs when the app pauses or exits.
+- The portrait HUD has a compact two-row layout, and the directional arena light enables soft shadows (source-level only).
 
 Not yet verified:
 - Opening the project in the actual Unity 6 Editor.
