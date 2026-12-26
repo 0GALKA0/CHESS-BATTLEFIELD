@@ -13,3 +13,5 @@ UserSettings/
 *.pidb
 *.booproj
 *.svd
+__pycache__/
+*.py[cod]
