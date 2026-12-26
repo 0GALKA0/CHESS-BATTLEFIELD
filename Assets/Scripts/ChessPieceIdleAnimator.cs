@@ -9,7 +9,7 @@ public sealed class ChessPieceIdleAnimator : MonoBehaviour
         restPosition = transform.localPosition;
         phase = (gameObject.name.GetHashCode() & 1023) * .006f;
     }
-    private void Update()
+    public void CaptureRestPosition()\n    {\n        restPosition = transform.localPosition;\n    }\n    private void Update()
     {
         float wave = Mathf.Sin(Time.time * 1.25f + phase);
         transform.localPosition = restPosition + Vector3.up * (.012f * wave);
