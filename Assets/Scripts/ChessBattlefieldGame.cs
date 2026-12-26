@@ -458,7 +458,6 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             if (GUI.Button(new Rect(42 + bw * 2f, y1, bw, 38), "ИИ: " + DifficultyLabel())) { aiDepth = aiDepth % 4 + 1; SaveGame(); }
             if (GUI.Button(new Rect(26, y2, bw, 38), "ОТМЕНИТЬ")) UndoMove();
             if (GUI.Button(new Rect(34 + bw, y2, bw, 38), "КОПИЯ PGN")) CopyPgn();
-            if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "НИЧЬЯ")) ClaimDraw();
             if (gameOver && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "АНАЛИЗ")) StartCoroutine(AnalyzeGame());
             if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "НИЧЬЯ")) ClaimDraw();
         }
