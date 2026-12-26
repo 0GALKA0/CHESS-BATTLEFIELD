@@ -9,6 +9,7 @@ namespace ChessBattlefield.AI
     {
         private static readonly int[] Values = { 0, 100, 320, 335, 500, 900, 20000 };
         private int nodes;
+        private const int MaxNodes = 50000;
         public int LastNodes { get; private set; }
         public ChessMove FindBestMove(ChessPosition position, int depth)
         {
@@ -18,19 +19,23 @@ namespace ChessBattlefield.AI
         }
         private int Search(ChessPosition p,int depth,int alpha,int beta,int ply)
         {
-            nodes++;if(p.IsCheckmate())return -30000+ply;if(p.IsStalemate()||p.IsDrawByFiftyMoveRule()||p.IsInsufficientMaterial())return 0;
+            if (++nodes > MaxNodes) return Evaluate(p) * (p.Turn == Side.White ? 1 : -1);
+            var moves=p.GetLegalMoves();if(moves.Count==0)return p.IsInCheck(p.Turn)?-30000+ply:0;
+            if(p.IsDrawByFiftyMoveRule()||p.IsInsufficientMaterial())return 0;
             if(depth<=0)return Quiescence(p,alpha,beta,ply,4);
-            var moves=p.GetLegalMoves();OrderMoves(p,moves);int best=-32000;
+            OrderMoves(p,moves);int best=-32000;
             foreach(var m in moves){var child=p.Clone();child.ApplyUnchecked(m);int score=-Search(child,depth-1,-beta,-alpha,ply+1);if(score>best)best=score;if(score>alpha)alpha=score;if(alpha>=beta)break;}
             return best;
         }
         private int Quiescence(ChessPosition p,int alpha,int beta,int ply,int remaining)
         {
-            nodes++;if(p.IsCheckmate())return -30000+ply;if(p.IsStalemate()||p.IsDrawByFiftyMoveRule()||p.IsInsufficientMaterial())return 0;
-            bool check=p.IsInCheck(p.Turn);int stand=Evaluate(p)*(p.Turn==Side.White?1:-1);
+            if (++nodes > MaxNodes) return Evaluate(p) * (p.Turn == Side.White ? 1 : -1);
+            var moves=p.GetLegalMoves();bool check=p.IsInCheck(p.Turn);if(moves.Count==0)return check?-30000+ply:0;
+            if(p.IsDrawByFiftyMoveRule()||p.IsInsufficientMaterial())return 0;
+            int stand=Evaluate(p)*(p.Turn==Side.White?1:-1);
             if(!check){if(stand>=beta)return beta;if(stand>alpha)alpha=stand;}
             if(remaining<=0)return stand;
-            var moves=p.GetLegalMoves();if(!check)moves.RemoveAll(m=>p[m.To]==0&&m.To!=p.EnPassantSquare&&m.Promotion==PieceKind.None);OrderMoves(p,moves);
+            if(!check)moves.RemoveAll(m=>p[m.To]==0&&m.To!=p.EnPassantSquare&&m.Promotion==PieceKind.None);OrderMoves(p,moves);
             foreach(var m in moves){var child=p.Clone();child.ApplyUnchecked(m);int score=-Quiescence(child,-beta,-alpha,ply+1,remaining-1);if(score>=beta)return beta;if(score>alpha)alpha=score;}
             return alpha;
         }
