@@ -19,6 +19,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private readonly List<GameObject> markers = new List<GameObject>();
     private readonly List<string> moveLog = new List<string>();
     private readonly Dictionary<string, int> repetition = new Dictionary<string, int>();
+    private readonly List<string> positionHistory = new List<string>();
     private Camera gameCamera;
     private Material lightMat, darkMat, whiteMat, blackMat, goldMat, moveMat, captureMat;
     private int selectedSquare = -1;
@@ -158,6 +159,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void RecordPosition()
     {
+        string fen = position.ToFen(); positionHistory.Add(fen);
         string key = position.RepetitionKey(); repetition[key] = repetition.TryGetValue(key, out int count) ? count + 1 : 1;
     }
 
@@ -302,7 +304,8 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         if (GUI.Button(new Rect(34, h - 66, 145, 38), "НОВАЯ ПАРТИЯ")) ResetGame();
         if (GUI.Button(new Rect(190, h - 66, 145, 38), playAgainstAI ? "РЕЖИМ: ИИ" : "РЕЖИМ: 2 ИГРОКА")) { playAgainstAI = !playAgainstAI; ResetGame(); }
         if (GUI.Button(new Rect(346, h - 66, 125, 38), "СЛОЖНОСТЬ: " + aiDepth)) aiDepth = aiDepth % 4 + 1;
-        GUI.Label(new Rect(490, h - 60, 400, 28), "Выберите фигуру, затем клетку для хода.");
+        if (GUI.Button(new Rect(482, h - 66, 110, 38), "ОТМЕНИТЬ")) UndoMove();
+        GUI.Label(new Rect(605, h - 60, 330, 28), "Выберите фигуру, затем клетку для хода.");
         if (gameOver && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "СЫГРАТЬ ЕЩЁ")) ResetGame();
         if (moveLog.Count > 0 && w > 800 && Screen.width > Screen.height) { GUI.color = new Color(.025f, .035f, .055f, .88f); GUI.Box(new Rect(w - 190, 110, 170, h - 210), GUIContent.none); GUI.color = Color.white; logScroll = GUI.BeginScrollView(new Rect(w - 182, 118, 154, h - 226), logScroll, new Rect(0, 0, 140, moveLog.Count * 23)); for (int i = 0; i < moveLog.Count; i++) GUI.Label(new Rect(4, i * 23, 135, 22), moveLog[i]); GUI.EndScrollView(); }
         if (promotionPending)
@@ -323,9 +326,27 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         promotionPending = false;
         StartCoroutine(PlayMove(new ChessMove(promotionFrom, promotionTo, kind)));
     }
+    private void UndoMove()
+    {
+        StopAllCoroutines(); busy = false; promotionPending = false;
+        int plies = playAgainstAI ? 2 : 1;
+        if (positionHistory.Count <= 1) return;
+        for (int i = 0; i < plies && positionHistory.Count > 1; i++)
+        {
+            positionHistory.RemoveAt(positionHistory.Count - 1);
+            if (moveLog.Count > 0) moveLog.RemoveAt(moveLog.Count - 1);
+        }
+        position.LoadFen(positionHistory[positionHistory.Count - 1]);
+        repetition.Clear();
+        foreach (string fen in positionHistory) { var snapshot = new ChessPosition(); snapshot.LoadFen(fen); string key = snapshot.RepetitionKey(); repetition[key] = repetition.TryGetValue(key, out int count) ? count + 1 : 1; }
+        selectedSquare = -1; selectedMoves.Clear(); gameOver = false; ClearMarkers();
+        for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
+        CreatePieces(); UpdateStatus();
+    }
+
     private void ResetGame()
     {
-        StopAllCoroutines(); busy = false; gameOver = false; promotionPending = false; position.SetInitial(); selectedSquare = -1; selectedMoves.Clear(); moveLog.Clear(); repetition.Clear(); ClearMarkers();
+        StopAllCoroutines(); busy = false; gameOver = false; promotionPending = false; position.SetInitial(); selectedSquare = -1; selectedMoves.Clear(); moveLog.Clear(); repetition.Clear(); positionHistory.Clear(); ClearMarkers();
         for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
         CreatePieces(); RecordPosition(); UpdateStatus(); if (playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
