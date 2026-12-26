@@ -247,7 +247,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
                 CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .68f, 0), new Vector3(.23f, .34f, .23f), mat);
                 CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .96f, 0), new Vector3(.29f, .06f, .29f), goldMat);
                 CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, 1.08f, 0), new Vector3(.19f, .19f, .19f), goldMat);
-                for (int i = 0; i < 6; i++) { float a = i * 1.0472f; CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(Mathf.Sin(a) * .24f, 1.08f, Mathf.Cos(a) * .24f), new Vector3(.075f, .11f, .075f), goldMat); } break;
+                for (int i = 0; i < 6; i++) { float a = i * 1.0472f; CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3((float)System.Math.Sin(a) * .24f, 1.08f, (float)System.Math.Cos(a) * .24f), new Vector3(.075f, .11f, .075f), goldMat); } break;
             case PieceKind.King:
                 CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .7f, 0), new Vector3(.25f, .39f, .25f), mat);
                 CreatePrimitive(root.transform, PrimitiveType.Cube, new Vector3(0, 1.16f, 0), new Vector3(.12f, .42f, .12f), goldMat);
