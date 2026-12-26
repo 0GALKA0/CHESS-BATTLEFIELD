@@ -360,7 +360,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void CreateLighting()
     {
-        var lightGo = new GameObject("Battlefield Key Light"); arenaLight = lightGo.AddComponent<Light>(); arenaLight.type = LightType.Directional; arenaLight.intensity = 1.45f; lightGo.transform.rotation = Quaternion.Euler(48, -32, 0);
+        var lightGo = new GameObject("Battlefield Key Light"); arenaLight = lightGo.AddComponent<Light>(); arenaLight.type = LightType.Directional; arenaLight.intensity = 1.45f; arenaLight.shadows = LightShadows.Soft; arenaLight.shadowStrength = .78f; lightGo.transform.rotation = Quaternion.Euler(48, -32, 0);
         RenderSettings.fog = true;
     }
     private string ArenaLabel()
