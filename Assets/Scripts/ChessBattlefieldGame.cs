@@ -36,6 +36,9 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private int promotionFrom, promotionTo;
     private Vector2 logScroll;
     private bool showMoveLog;
+    private bool showAnalysis;
+    private ChessGameAnalysis analysisReport;
+    private string analysisStatus = "";
     private Vector3 cameraTarget = Vector3.zero;
     private float cameraDistance = 11f;
     private float cameraYaw;
@@ -90,7 +93,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         float uiScale = Mathf.Clamp(Screen.width / 1000f, .65f, 1.25f);
         float logicalGuiY = guiY / uiScale;
         if (guiY < 105f || guiY > Screen.height - 90f || (Screen.width > Screen.height && screen.x > Screen.width - 205f && guiY > 100f)) return;
-        if (showMoveLog && Screen.height > Screen.width && logicalGuiY >= 100f && logicalGuiY <= 400f) return;
+        if ((showMoveLog || showAnalysis) && Screen.height > Screen.width && logicalGuiY >= 100f && logicalGuiY <= 420f) return;
         Ray ray = gameCamera.ScreenPointToRay(screen);
         if (!Physics.Raycast(ray, out RaycastHit hit, 100f)) return;
         int square = hit.collider.GetComponent<BoardSquare>()?.Index ?? hit.collider.GetComponentInParent<BoardPiece>()?.Index ?? -1;
@@ -456,7 +459,8 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             if (GUI.Button(new Rect(26, y2, bw, 38), "ОТМЕНИТЬ")) UndoMove();
             if (GUI.Button(new Rect(34 + bw, y2, bw, 38), "КОПИЯ PGN")) CopyPgn();
             if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "НИЧЬЯ")) ClaimDraw();
-            if (gameOver && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "ЕЩЁ РАЗ")) ResetGame();
+            if (gameOver && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "АНАЛИЗ")) StartCoroutine(AnalyzeGame());
+            if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "НИЧЬЯ")) ClaimDraw();
         }
         else
         {
@@ -470,9 +474,32 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             if (GUI.Button(new Rect(605, h - 66, 120, 38), "КОПИЯ PGN")) CopyPgn();
             GUI.Label(new Rect(735, h - 60, 225, 28), "Выберите фигуру, затем клетку.");
             if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "ЗАЯВИТЬ НИЧЬЮ")) ClaimDraw();
+            if (gameOver && GUI.Button(new Rect(w - 340, h - 66, 145, 38), "АНАЛИЗ ПАРТИИ")) StartCoroutine(AnalyzeGame());
             if (gameOver && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "СЫГРАТЬ ЕЩЁ")) ResetGame();
         }
         if (moveLog.Count > 0 && w > 800 && Screen.width > Screen.height) { GUI.color = new Color(.025f, .035f, .055f, .88f); GUI.Box(new Rect(w - 190, 110, 170, h - 210), GUIContent.none); GUI.color = Color.white; logScroll = GUI.BeginScrollView(new Rect(w - 182, 118, 154, h - 226), logScroll, new Rect(0, 0, 140, moveLog.Count * 23)); for (int i = 0; i < moveLog.Count; i++) GUI.Label(new Rect(4, i * 23, 135, 22), moveLog[i]); GUI.EndScrollView(); }
+        if (showAnalysis)
+        {
+            float panelW = Mathf.Min(w - 48f, 560f), panelH = Mathf.Min(h - 230f, 390f);
+            float panelX = (w - panelW) * .5f, panelY = 108f;
+            GUI.color = new Color(.018f, .026f, .043f, .98f); GUI.Box(new Rect(panelX, panelY, panelW, panelH), GUIContent.none); GUI.color = Color.white;
+            GUIStyle head = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, normal = { textColor = new Color(.9f, .78f, .52f) } };
+            GUI.Label(new Rect(panelX + 16, panelY + 10, panelW - 60, 28), "АНАЛИЗ ПАРТИИ", head);
+            if (GUI.Button(new Rect(panelX + panelW - 38, panelY + 8, 28, 26), "X")) showAnalysis = false;
+            if (analysisReport == null) GUI.Label(new Rect(panelX + 16, panelY + 48, panelW - 32, 28), analysisStatus);
+            else
+            {
+                GUI.Label(new Rect(panelX + 16, panelY + 44, panelW - 32, 26), "Точность: " + analysisReport.Accuracy.ToString("0.0") + "%   Зевки: " + analysisReport.Blunders + "   Ошибки: " + analysisReport.Mistakes + "   Неточности: " + analysisReport.Inaccuracies);
+                float contentH = Mathf.Max(panelH - 90f, analysisReport.Moves.Count * 25f);
+                logScroll = GUI.BeginScrollView(new Rect(panelX + 12, panelY + 74, panelW - 24, panelH - 86), logScroll, new Rect(0, 0, panelW - 48, contentH));
+                for (int i = 0; i < analysisReport.Moves.Count; i++)
+                {
+                    ChessMoveAnalysis move = analysisReport.Moves[i];
+                    GUI.Label(new Rect(4, i * 25, panelW - 60, 23), move.Ply + ". " + move.Side + "  " + move.PlayedMove + "  —  " + move.Classification + "  (" + move.CentipawnLoss + " cp)");
+                }
+                GUI.EndScrollView();
+            }
+        }
         if (promotionPending)
         {
             float px = (w - 430f) * .5f, py = (h - 150f) * .5f;
@@ -485,6 +512,19 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         }
     }
 
+    private IEnumerator AnalyzeGame()
+    {
+        if (!gameOver || moveLog.Count == 0) yield break;
+        showAnalysis = true; analysisReport = null; analysisStatus = "АНАЛИЗИРУЕМ ХОДЫ…"; busy = true;
+        string[] history = positionHistory.ToArray();
+        string[] moves = moveLog.ToArray();
+        var task = Task.Run(() => ChessGameAnalyzer.Analyze(history, moves, 1));
+        while (!task.IsCompleted) yield return null;
+        if (task.IsFaulted) analysisStatus = "НЕ УДАЛОСЬ ПРОАНАЛИЗИРОВАТЬ: " + task.Exception.GetBaseException().Message;
+        else { analysisReport = task.Result; analysisStatus = "АНАЛИЗ ЗАВЕРШЁН"; }
+        busy = false;
+    }
+
     private void ChoosePromotion(PieceKind kind)
     {
         if (!promotionPending) return;
@@ -493,7 +533,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     }
     private void UndoMove()
     {
-        StopAllCoroutines(); busy = false; promotionPending = false;
+        StopAllCoroutines(); busy = false; promotionPending = false; showAnalysis = false; analysisReport = null;
         int plies = playAgainstAI && moveLog.Count > 0 && moveLog[moveLog.Count - 1].StartsWith("Чёрные: ") ? 2 : 1;
         if (positionHistory.Count <= 1) return;
         for (int i = 0; i < plies && positionHistory.Count > 1; i++)
@@ -593,7 +633,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void ResetGame()
     {
-        StopAllCoroutines(); busy = false; gameOver = false; gameResult = "*"; promotionPending = false; position.SetInitial(); ClearSelection(); moveLog.Clear(); repetition.Clear(); positionHistory.Clear();
+        StopAllCoroutines(); busy = false; showAnalysis = false; analysisReport = null; gameOver = false; gameResult = "*"; promotionPending = false; position.SetInitial(); ClearSelection(); moveLog.Clear(); repetition.Clear(); positionHistory.Clear();
         for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
         CreatePieces(); RecordPosition(); UpdateStatus(); SaveGame(); if (playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
