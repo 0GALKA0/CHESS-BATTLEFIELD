@@ -63,3 +63,32 @@ Both sides use the same silhouettes with separate light ivory/gold and dark char
 **Important limitation:** these characters are currently procedural meshes assembled from 3D primitives in Godot. They are more human-shaped and role-specific than the earlier chess-token silhouettes, but they are not yet detailed sculpted, skinned, externally rigged character assets. The horse and rider are currently a combined procedural assembly, not a separately rigged horse-and-rider animation system.
 
 **First-device-test status:** the source changes are committed, but no successful Godot/Android workflow run has been returned for the latest commit. The APK and in-game animations therefore remain unverified. Do not treat this update as a confirmed installable release until the build succeeds and the APK is tested on Android.
+
+
+## Combat animation direction — For Honor-inspired
+
+The intended combat feel is weighty, grounded medieval melee combat inspired by the pacing and readability of For Honor, without copying its proprietary animation assets.
+
+### Required animation phases
+1. **Combat idle:** guarded stance, breathing, subtle weight shifts; mounted cavalry has separate horse movement.
+2. **Anticipation:** feet and hips plant, shoulders turn, weapon draws back before an attack.
+3. **Attack:** readable weapon arc with body rotation and footwork; attacks must not be represented by rotating the whole chess piece alone.
+4. **Impact:** short hit-stop, weapon contact spark, defender recoil and directional stagger.
+5. **Recovery:** weapon returns to guard and the fighter regains balance before the next turn.
+6. **Defense:** guard raise, shield block, weapon parry and deflect reactions where the move context allows them.
+7. **Defeat:** hit reaction followed by a grounded fall; the checkmated king receives a dedicated defeat sequence.
+8. **Victory:** brief unique victory pose for the winning unit.
+
+### Role-specific combat language
+- Pawn: disciplined one-handed sword cuts, compact guard and short step-in.
+- Rook: shield-first advance, shield bash, heavy counter-swing; slow and hard to stagger.
+- Knight: mounted approach, horse step/charge, rider's lance or sword strike; horse and rider need coordinated separate rigs.
+- Bishop: sniper remains a ranged specialist; controlled aim, shot, recoil and reload/bolt cycle rather than melee sword choreography.
+- Queen: elite greatsword fighter; powerful diagonal cut, reverse cut, turning finisher and planted recovery.
+- King: measured commander; guarded sword work, deliberate counter and authoritative finishing strike.
+
+### Checkmate cinematic
+The final move should briefly slow down, show the decisive strike, play a unique king hit reaction and fall, then show the winning piece's victory pose. Keep the camera framing readable on a phone and avoid a long unskippable cinematic.
+
+### Technical requirement before claiming this is complete
+The current Godot prototype uses root-node tweens and primitive meshes. Those cannot deliver authentic For Honor-like limb, weapon, horse gait, parry or contact animation. The next production step is to replace the prototype meshes with properly rigged humanoid/horse GLB assets, add AnimationPlayer/AnimationTree state machines and retarget authored or licensed motion clips. The current root-level attack/fall tweens are placeholders only; this section is the target specification, not a claim that the full system is already implemented or tested.
