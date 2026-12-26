@@ -47,3 +47,4 @@ namespace UnityEngine
  public class GUIContent{public static GUIContent none=new GUIContent();} public class GUISkin{public GUIStyle label=new GUIStyle();}
  public static class GUI{public static Matrix4x4 matrix;public static Color color;public static GUISkin skin=new GUISkin();public static void Box(Rect r,GUIContent c){}public static void Label(Rect r,string s){}public static void Label(Rect r,string s,GUIStyle g){}public static bool Button(Rect r,string s)=>false;public static Vector2 BeginScrollView(Rect r,Vector2 p,Rect v)=>p;public static void EndScrollView(){}}
 }
+public static class GUIUtility { public static string systemCopyBuffer; }
