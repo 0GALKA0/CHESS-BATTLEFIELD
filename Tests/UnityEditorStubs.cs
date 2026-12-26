@@ -17,3 +17,9 @@ namespace UnityEditor.SceneManagement
   public static bool SaveScene(Scene scene,string path)=>true;
  }
 }
+namespace UnityEditor.Build.Reporting
+{
+ public enum BuildResult{Succeeded,Failed}
+ public sealed class BuildSummary{public BuildResult result;public int totalErrors;}
+ public sealed class BuildReport{public BuildSummary summary=new BuildSummary();}
+}
