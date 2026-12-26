@@ -5,7 +5,7 @@ A cross-platform 3D chess game project for Unity 6, targeting Android and Window
 ## Current implementation
 
 - Runtime-generated 3D board, ornate procedural piece placeholders and three selectable arena palettes (dark, castle, snow).
-- Blender script for generating reusable metallic placeholder piece meshes.
+- Blender generator that exports 12 separate centered faction FBX meshes (six piece types per side) plus an editable `.blend` source; actual Blender export still needs an installed Blender run.
 - Orthodox move validation in a standalone C# rules engine: check, checkmate, stalemate, castling, en-passant, promotion and 50-move draw claims, 75-move automatic draw and fivefold repetition draw.
 - Local alpha-beta AI with move ordering and a capture quiescence search; four selectable search-depth presets.
 - Human vs AI and two-player local modes.
@@ -25,7 +25,7 @@ See [Docs/ROADMAP.md](Docs/ROADMAP.md) for the full staged plan and [Docs/BUILD_
 
 ## Controls
 
-- Tap/click a piece, then tap/click a highlighted destination; choose a piece when a pawn promotes.
+- Tap/click a piece, then tap/click a highlighted destination; choose a piece when a pawn promotes. Portrait Android layouts use a compact two-row control bar; two-finger gestures orbit and zoom.
 - Bottom controls start a new match, undo the last turn (one move locally / the player's move plus AI reply), switch between AI/local play and change AI search depth.
 - Right-mouse drag or two-finger drag rotates the camera; mouse wheel / pinch zooms.
 
