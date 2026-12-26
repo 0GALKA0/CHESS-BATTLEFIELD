@@ -10,10 +10,16 @@ namespace ChessBattlefield.AI
         private static readonly int[] Values = { 0, 100, 320, 335, 500, 900, 20000 };
         private int nodes;
         private const int MaxNodes = 50000;
+        private readonly Dictionary<string, TranspositionEntry> transpositions = new Dictionary<string, TranspositionEntry>();
+        private struct TranspositionEntry
+        {
+            public int Depth, Score, Bound;
+            public TranspositionEntry(int depth, int score, int bound) { Depth = depth; Score = score; Bound = bound; }
+        }
         public int LastNodes { get; private set; }
         public ChessMove FindBestMove(ChessPosition position, int depth)
         {
-            var moves=position.GetLegalMoves();if(moves.Count==0)return default;nodes=0;ChessMove best=moves[0];int alpha=-32000,beta=32000;
+            var moves=position.GetLegalMoves();if(moves.Count==0)return default;nodes=0;transpositions.Clear();ChessMove best=moves[0];int alpha=-32000,beta=32000;
             OrderMoves(position,moves);foreach(var move in moves){var child=position.Clone();child.ApplyUnchecked(move);int score=-Search(child,Math.Max(0,depth-1),-beta,-alpha,1);if(score>alpha){alpha=score;best=move;}}
             LastNodes=nodes;return best;
         }
@@ -23,8 +29,17 @@ namespace ChessBattlefield.AI
             var moves=p.GetLegalMoves();if(moves.Count==0)return p.IsInCheck(p.Turn)?-30000+ply:0;
             if(p.IsDrawBySeventyFiveMoveRule()||p.IsInsufficientMaterial())return 0;
             if(depth<=0)return Quiescence(p,alpha,beta,ply,4);
+            int originalAlpha=alpha, originalBeta=beta; string key=p.ToFen();
+            if(transpositions.TryGetValue(key,out var cached)&&cached.Depth>=depth)
+            {
+                if(cached.Bound==0)return cached.Score;
+                if(cached.Bound==1)alpha=Math.Max(alpha,cached.Score);else beta=Math.Min(beta,cached.Score);
+                if(alpha>=beta)return cached.Score;
+            }
             OrderMoves(p,moves);int best=-32000;
             foreach(var m in moves){var child=p.Clone();child.ApplyUnchecked(m);int score=-Search(child,depth-1,-beta,-alpha,ply+1);if(score>best)best=score;if(score>alpha)alpha=score;if(alpha>=beta)break;}
+            int bound=best<=originalAlpha?2:best>=originalBeta?1:0;
+            transpositions[key]=new TranspositionEntry(depth,best,bound);
             return best;
         }
         private int Quiescence(ChessPosition p,int alpha,int beta,int ply,int remaining)
