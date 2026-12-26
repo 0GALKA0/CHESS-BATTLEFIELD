@@ -13,3 +13,5 @@ jobs:
           dotnet-version: 8.0.x
       - name: Run rules and AI regression tests
         run: dotnet run --project Tests/ChessBattlefield.CoreTests.csproj --configuration Release
+      - name: Validate Blender asset generator syntax
+        run: python -m py_compile Blender/generate_chess_assets.py
