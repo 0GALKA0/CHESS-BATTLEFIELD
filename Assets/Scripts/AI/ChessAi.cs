@@ -54,6 +54,8 @@ namespace ChessBattlefield.AI
             foreach(var m in moves){var child=p.Clone();child.ApplyUnchecked(m);int score=-Quiescence(child,-beta,-alpha,ply+1,remaining-1);if(score>=beta)return beta;if(score>alpha)alpha=score;}
             return alpha;
         }
+        public static int EvaluateForWhite(ChessPosition p) => Evaluate(p);
+
         private static int Evaluate(ChessPosition p)
         {
             int score=0;for(int sq=0;sq<64;sq++){int piece=p[sq];if(piece==0)continue;int sign=Math.Sign(piece),kind=Math.Abs(piece),f=ChessMove.File(sq),r=ChessMove.Rank(sq),relativeRank=sign>0?r:7-r;int center=6-(Math.Abs(3-f)+Math.Abs(3-r));int positional=kind==1?relativeRank*7+center*2:kind==2||kind==3?center*8:kind==5?center*2:kind==6?-center*3:0;score+=sign*(Values[kind]+positional);}
