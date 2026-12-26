@@ -1,0 +1,48 @@
+name: Build CHESS BATTLEFIELD
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: Build target
+        required: true
+        type: choice
+        options:
+          - Android
+          - Windows
+          - Both
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Android
+            target: Android
+            method: ChessBattlefieldBuild.BuildAndroid
+            artifact: chess-battlefield-android
+          - platform: Windows
+            target: StandaloneWindows64
+            method: ChessBattlefieldBuild.BuildWindows
+            artifact: chess-battlefield-windows
+    if: ${{ github.event.inputs.platform == 'Both' || github.event.inputs.platform == matrix.platform }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build with Unity
+        uses: game-ci/unity-builder@v4
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        with:
+          projectPath: .
+          unityVersion: 6000.0.32f1
+          targetPlatform: ${{ matrix.target }}
+          buildMethod: ${{ matrix.method }}
+          allowDirtyBuild: true
+          androidAppBundle: false
+      - name: Upload build
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ matrix.artifact }}
+          path: Build/
+          if-no-files-found: error
+          retention-days: 14
