@@ -24,6 +24,7 @@
 - [x] Distinct procedural landmarks for castle and snow arena themes
 - [ ] Full production arena layouts, unique props and environmental art
 - [x] Promotion picker for queen, rook, bishop and knight
+- [x] Compact portrait HUD and collapsible move history
 - [x] Automatic match save/resume with move history, AI difficulty and arena preference
 - [ ] Main menus, settings, manual save slots and move clocks
 
