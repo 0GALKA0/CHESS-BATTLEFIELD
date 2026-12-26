@@ -31,11 +31,11 @@ jobs:
           echo "$HOME/godot" >> "$GITHUB_PATH"
       - name: Configure Android signing key
         run: |
-          keytool -genkeypair -v -keystore "$HOME/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+          mkdir -p "$HOME/.android"
+          keytool -genkeypair -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias androiddebugkey -keypass android -dname "CN=Android Debug,O=Android,C=US" -keyalg RSA -keysize 2048 -validity 10000
+      - name: Run chess rules smoke tests
+        run: godot --headless --path Godot --script res://Tests/smoke_test.gd
       - name: Import project and export APK
-        env:
-          ANDROID_HOME: ${{ env.ANDROID_HOME }}
-          ANDROID_SDK_ROOT: ${{ env.ANDROID_HOME }}
         run: |
           mkdir -p Build/Android
           godot --headless --editor --path Godot --quit
