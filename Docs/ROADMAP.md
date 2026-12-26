@@ -19,7 +19,8 @@
 - [ ] Sculpted, optimized faction-specific piece models
 - [ ] Rigged fighter variants and bespoke idle / move / capture animations
 - [ ] Cinematic camera cuts, hit reactions, particles and sound
-- [ ] Three or more arenas: castle, dark arena and snow kingdom
+- [x] Three selectable arena palettes: castle, dark arena and snow kingdom
+- [ ] Distinct geometry, props and lighting layouts for each production arena
 - [ ] Menus, settings, save/load, move clocks and promotion picker
 
 ## Milestone 3 — stronger chess and analysis
