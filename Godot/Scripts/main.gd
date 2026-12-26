@@ -1,0 +1,218 @@
+extends Node3D
+
+const Rules = preload("res://Scripts/chess_rules.gd")
+const VALUES = {1:100,2:320,3:330,4:500,5:900,6:20000}
+var game
+var selected := -1
+var legal:Array[Dictionary]=[]
+var piece_nodes:Array[Node3D]=[]
+var board_root:Node3D
+var camera:Camera3D
+var status_label:Label
+var moves_label:Label
+var ai_enabled := true
+var ai_depth := 2
+var thinking := false
+var move_text:Array[String]=[]
+var arena := 0
+var dragging := false
+var last_pointer := Vector2.ZERO
+
+func _ready():
+    game=Rules.new()
+    _build_world()
+    _build_ui()
+    _refresh()
+
+func _mat(color:Color, metallic:=0.0, rough:=0.45) -> StandardMaterial3D:
+    var m=StandardMaterial3D.new(); m.albedo_color=color; m.metallic=metallic; m.roughness=rough
+    return m
+
+func _build_world():
+    var env=WorldEnvironment.new(); var e=Environment.new()
+    e.background_mode=Environment.BG_COLOR; e.background_color=Color("#080d19")
+    e.ambient_light_source=Environment.AMBIENT_SOURCE_COLOR; e.ambient_light_color=Color("#52617c"); e.ambient_light_energy=0.65
+    env.environment=e; add_child(env)
+    var light=DirectionalLight3D.new(); light.rotation_degrees=Vector3(-48,-35,0); light.light_energy=1.6; light.shadow_enabled=true; add_child(light)
+    camera=Camera3D.new(); camera.position=Vector3(0,9.5,10.5); camera.rotation_degrees=Vector3(-39,0,0); camera.current=true; add_child(camera)
+    board_root=Node3D.new(); add_child(board_root)
+    var base=MeshInstance3D.new(); var cube=BoxMesh.new(); cube.size=Vector3(8.35,0.35,8.35); base.mesh=cube; base.position.y=-0.25; base.material_override=_mat(Color("#171d2c"),0.7); board_root.add_child(base)
+    for y in 8:
+        for x in 8:
+            var tile=MeshInstance3D.new(); var mesh=BoxMesh.new(); mesh.size=Vector3(0.99,0.12,0.99); tile.mesh=mesh
+            tile.position=Vector3(x-3.5,0,y-3.5)
+            tile.material_override=_mat(Color("#b8aa91") if (x+y)%2==0 else Color("#30394c"),0.25)
+            tile.name="Tile_%d"% (y*8+x); board_root.add_child(tile)
+            var area=Area3D.new(); var shape=CollisionShape3D.new(); var box=BoxShape3D.new(); box.size=Vector3(0.98,0.2,0.98); shape.shape=box; area.add_child(shape); area.position=tile.position; area.set_meta("square",y*8+x); board_root.add_child(area)
+    _arena_decor()
+
+func _arena_decor():
+    for i in 4:
+        var pillar=MeshInstance3D.new(); var mesh=CylinderMesh.new(); mesh.top_radius=0.24; mesh.bottom_radius=0.34; mesh.height=3.0
+        pillar.mesh=mesh; pillar.position=Vector3([-4.4,4.4,-4.4,4.4][i],1.2,[-4.4,-4.4,4.4,4.4][i])
+        pillar.material_override=_mat([Color("#56647a"),Color("#202a3d"),Color("#8da2bd")][arena],0.65)
+        board_root.add_child(pillar)
+
+func _piece_mesh(kind:int, white:bool) -> Node3D:
+    var root=Node3D.new()
+    var color=Color("#e9dfc9") if white else Color("#202638")
+    var gold=_mat(Color("#c69a50"),0.82,0.22)
+    var body=_mat(color,0.48,0.3)
+    _add_cylinder(root,0.28,0.35,0.16,body,0.12)
+    _add_cylinder(root,0.21,0.24,0.45,body,0.38)
+    match kind:
+        1:
+            _add_sphere(root,0.19,0.65,body)
+        2:
+            _add_cylinder(root,0.16,0.12,0.32,gold,0.72)
+            var crest=MeshInstance3D.new(); var s=SphereMesh.new(); s.radius=0.17; s.height=0.34; crest.mesh=s; crest.position=Vector3(0,0.83,0.02); crest.material_override=body; root.add_child(crest)
+        3:
+            _add_cylinder(root,0.17,0.12,0.24,gold,0.66)
+            _add_sphere(root,0.15,0.85,body)
+            # Bishop sniper rifle and scope silhouette
+            var rifle=MeshInstance3D.new(); var b=BoxMesh.new(); b.size=Vector3(0.62,0.10,0.12); rifle.mesh=b; rifle.position=Vector3(0.28,0.78,0); rifle.material_override=gold; root.add_child(rifle)
+            var scope=MeshInstance3D.new(); var c=CylinderMesh.new(); c.top_radius=0.055; c.bottom_radius=0.055; c.height=0.23; scope.mesh=c; scope.rotation_degrees.z=90; scope.position=Vector3(0.25,0.9,0); scope.material_override=body; root.add_child(scope)
+        4:
+            _add_cylinder(root,0.28,0.28,0.35,body,0.7)
+            for x in [-0.16,0.16]:
+                for z in [-0.16,0.16]: _add_box(root,Vector3(0.09,0.22,0.09),Vector3(x,0.98,z),gold)
+        5:
+            _add_cylinder(root,0.18,0.32,0.3,gold,0.78)
+            _add_sphere(root,0.12,0.9,body)
+        6:
+            _add_cylinder(root,0.2,0.2,0.35,gold,0.8)
+            _add_sphere(root,0.18,0.94,body)
+            _add_box(root,Vector3(0.08,0.36,0.08),Vector3(0,1.22,0),gold)
+            _add_box(root,Vector3(0.3,0.07,0.08),Vector3(0,1.2,0),gold)
+    return root
+
+func _add_cylinder(root,r1,r2,h,mat,y):
+    var n=MeshInstance3D.new(); var m=CylinderMesh.new(); m.top_radius=r1; m.bottom_radius=r2; m.height=h; n.mesh=m; n.position.y=y; n.material_override=mat; root.add_child(n)
+
+func _add_sphere(root,r,y,mat):
+    var n=MeshInstance3D.new(); var m=SphereMesh.new(); m.radius=r; m.height=r*2; n.mesh=m; n.position.y=y; n.material_override=mat; root.add_child(n)
+
+func _add_box(root,size,pos,mat):
+    var n=MeshInstance3D.new(); var m=BoxMesh.new(); m.size=size; n.mesh=m; n.position=pos; n.material_override=mat; root.add_child(n)
+
+func _build_ui():
+    var layer=CanvasLayer.new(); add_child(layer)
+    var panel=PanelContainer.new(); panel.position=Vector2(16,16); panel.size=Vector2(688,150); layer.add_child(panel)
+    var vb=VBoxContainer.new(); panel.add_child(vb)
+    var title=Label.new(); title.text="CHESS: BATTLEFIELD"; title.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; title.add_theme_font_size_override("font_size",26); vb.add_child(title)
+    status_label=Label.new(); status_label.horizontal_alignment=HORIZONTAL_ALIGNMENT_CENTER; status_label.add_theme_font_size_override("font_size",20); vb.add_child(status_label)
+    var row=HBoxContainer.new(); row.alignment=BoxContainer.ALIGNMENT_CENTER; vb.add_child(row)
+    _button(row,"НОВАЯ ПАРТИЯ",func(): _new_game())
+    _button(row,"ИИ: ВКЛ/ВЫКЛ",func(): ai_enabled=not ai_enabled; _refresh())
+    _button(row,"АРЕНА",func(): arena=(arena+1)%3; _arena_decor())
+    moves_label=Label.new(); moves_label.position=Vector2(18,1120); moves_label.size=Vector2(684,120); moves_label.autowrap_mode=TextServer.AUTOWRAP_WORD_SMART; layer.add_child(moves_label)
+
+func _button(parent,text_value,callback):
+    var b=Button.new(); b.text=text_value; b.custom_minimum_size=Vector2(190,48); b.pressed.connect(callback); parent.add_child(b)
+
+func _refresh():
+    for n in piece_nodes:
+        if is_instance_valid(n): n.queue_free()
+    piece_nodes.clear()
+    for i in 64:
+        var p=game.board[i]
+        if p==0: continue
+        var node=_piece_mesh(absi(p),p>0); node.position=Vector3(i%8-3.5,0.12,i/8-3.5); board_root.add_child(node); piece_nodes.append(node)
+    status_label.text=game.result_text() + ("  •  ИИ думает" if thinking else "")
+    moves_label.text="ХОДЫ\n" + "   ".join(move_text.slice(maxi(0,move_text.size()-12),move_text.size()))
+
+func _new_game():
+    game.reset(); selected=-1; legal.clear(); move_text.clear(); thinking=false; _refresh()
+
+func _unhandled_input(event):
+    if event is InputEventScreenTouch:
+        if event.pressed: _pick(event.position)
+    elif event is InputEventMouseButton and event.pressed and event.button_index==MOUSE_BUTTON_LEFT:
+        _pick(event.position)
+    elif event is InputEventMouseMotion and Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT):
+        camera.rotate_y(-event.relative.x*0.006)
+        camera.rotate_object_local(Vector3.RIGHT,-event.relative.y*0.004)
+
+func _pick(pos:Vector2):
+    if thinking or (ai_enabled and not game.white_to_move): return
+    var from=camera.project_ray_origin(pos); var dir=camera.project_ray_normal(pos)
+    var query=PhysicsRayQueryParameters3D.create(from,from+dir*100.0)
+    var hit=get_world_3d().direct_space_state.intersect_ray(query)
+    if hit.is_empty(): return
+    var node=hit.collider
+    while node and not node.has_meta("square"): node=node.get_parent()
+    if node==null: return
+    var sq=int(node.get_meta("square")); var p=game.board[sq]
+    if selected>=0:
+        for m in legal:
+            if m.to==sq:
+                _play_move(m); return
+    if p!=0 and signi(p)==(1 if game.white_to_move else -1):
+        selected=sq; legal=game.legal_from(sq)
+    else:
+        selected=-1; legal.clear()
+
+func _play_move(m:Dictionary):
+    var mover=game.board[m.from]; var target=game.board[m.to]
+    if target!=0:
+        _capture_fx(Vector3(m.to%8-3.5,0.3,m.to/8-3.5),absi(mover))
+    if absi(mover)==3 and target!=0:
+        _sniper_fx(m.from,m.to)
+    game.make_move(m)
+    move_text.append(("Белые: " if mover>0 else "Чёрные: ")+_san_stub(m))
+    selected=-1; legal.clear(); _refresh()
+    if ai_enabled and not game.white_to_move and not game.result_text().begins_with("МАТ") and not game.result_text().begins_with("ПАТ"):
+        _ai_turn()
+
+func _san_stub(m):
+    return "abcdefgh"[m.from%8]+str(8-m.from/8)+"–"+"abcdefgh"[m.to%8]+str(8-m.to/8)
+
+func _ai_turn():
+    thinking=true; _refresh()
+    await get_tree().create_timer(0.15).timeout
+    var best= _find_best_move(game,ai_depth)
+    thinking=false
+    if not best.is_empty():
+        var mover=game.board[best.from]
+        if game.board[best.to]!=0: _capture_fx(Vector3(best.to%8-3.5,0.3,best.to/8-3.5),absi(mover))
+        if absi(mover)==3 and game.board[best.to]!=0: _sniper_fx(best.from,best.to)
+        game.make_move(best); move_text.append("Чёрные: "+_san_stub(best))
+    _refresh()
+
+func _find_best_move(pos,depth:int) -> Dictionary:
+    var moves=pos.legal_moves()
+    if moves.is_empty(): return {}
+    var best=moves[0]; var best_score=-INF
+    for m in moves:
+        var c=pos.clone(); c.make_move(m)
+        var score=-_minimax(c,depth-1,-INF,INF)
+        if score>best_score: best_score=score; best=m
+    return best
+
+func _minimax(pos,depth:int,alpha:float,beta:float) -> float:
+    var moves=pos.legal_moves()
+    if depth<=0 or moves.is_empty(): return _evaluate(pos)
+    var best=-INF
+    for m in moves:
+        var c=pos.clone(); c.make_move(m)
+        var score=-_minimax(c,depth-1,-beta,-alpha)
+        best=maxf(best,score); alpha=maxf(alpha,score)
+        if alpha>=beta: break
+    return best
+
+func _evaluate(pos) -> float:
+    var score=0.0
+    for p in pos.board:
+        if p!=0: score+=signi(p)*VALUES[absi(p)]
+    return score if pos.white_to_move else -score
+
+func signi(v): return 1 if v>0 else (-1 if v<0 else 0)
+
+func _capture_fx(point:Vector3,kind:int):
+    var flash=MeshInstance3D.new(); var s=SphereMesh.new(); s.radius=0.2; s.height=0.4; flash.mesh=s; flash.position=point; flash.material_override=_mat(Color("#ffb34f"),0.4); board_root.add_child(flash)
+    var tween=create_tween(); tween.tween_property(flash,"scale",Vector3.ONE*4.0,0.3); tween.tween_property(flash,"modulate:a",0.0,0.2); tween.tween_callback(flash.queue_free)
+
+func _sniper_fx(from_sq:int,to_sq:int):
+    var a=Vector3(from_sq%8-3.5,0.8,from_sq/8-3.5); var b=Vector3(to_sq%8-3.5,0.8,to_sq/8-3.5)
+    var beam=MeshInstance3D.new(); var mesh=CylinderMesh.new(); mesh.top_radius=0.025; mesh.bottom_radius=0.025; mesh.height=a.distance_to(b); beam.mesh=mesh; beam.position=(a+b)*0.5; beam.look_at(b,Vector3.UP); beam.rotate_object_local(Vector3.RIGHT,PI/2); beam.material_override=_mat(Color("#ffcf72"),0.6); board_root.add_child(beam)
+    var tween=create_tween(); tween.tween_property(beam,"scale",Vector3(0.1,0.1,0.1),0.18); tween.tween_callback(beam.queue_free)
