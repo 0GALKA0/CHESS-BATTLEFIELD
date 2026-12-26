@@ -46,7 +46,7 @@ func king_square(white:bool) -> int:
 
 func attacked(sq:int, by_white:bool) -> bool:
     var x = sq % 8
-    var y = sq / 8
+    var y:int = sq / 8
     var pawn_y = y + (1 if by_white else -1)
     for dx in [-1, 1]:
         if inside(x + dx, pawn_y) and board[square(x + dx, pawn_y)] == (PAWN if by_white else -PAWN):
@@ -60,7 +60,7 @@ func attacked(sq:int, by_white:bool) -> bool:
         while inside(nx,ny):
             var p = board[square(nx,ny)]
             if p != 0:
-                if signi(p) == (1 if by_white else -1):
+                if side_of(p) == (1 if by_white else -1):
                     var kind = absi(p)
                     if kind == QUEEN or (steps == 1 and kind == KING) or (kind == BISHOP and absi(d[0]) == absi(d[1])) or (kind == ROOK and (d[0] == 0 or d[1] == 0)):
                         return true
@@ -75,9 +75,9 @@ func in_check(white:bool) -> bool:
 func pseudo_moves(from_sq:int) -> Array[Dictionary]:
     var out:Array[Dictionary] = []
     var p = board[from_sq]
-    if p == 0 or signi(p) != (1 if white_to_move else -1):
+    if p == 0 or side_of(p) != (1 if white_to_move else -1):
         return out
-    var x = from_sq % 8; var y = from_sq / 8; var side = signi(p); var kind = absi(p)
+    var x = from_sq % 8; var y:int = from_sq / 8; var side = side_of(p); var kind = absi(p)
     if kind == PAWN:
         var dir = -1 if side == 1 else 1
         var start_y = 6 if side == 1 else 1
@@ -89,21 +89,21 @@ func pseudo_moves(from_sq:int) -> Array[Dictionary]:
         for dx in [-1,1]:
             if inside(x+dx,y+dir):
                 var to = square(x+dx,y+dir)
-                if board[to] != 0 and signi(board[to]) == -side:
+                if board[to] != 0 and side_of(board[to]) == -side:
                     add_move(out,from_sq,to,QUEEN if y+dir == last_y else 0)
                 elif to == ep_square:
                     out.append({"from":from_sq,"to":to,"promotion":0,"ep":true})
     elif kind == KNIGHT:
         for d in [[1,2],[2,1],[-1,2],[-2,1],[1,-2],[2,-1],[-1,-2],[-2,-1]]:
             var nx=x+d[0]; var ny=y+d[1]
-            if inside(nx,ny) and (board[square(nx,ny)] == 0 or signi(board[square(nx,ny)]) == -side):
+            if inside(nx,ny) and (board[square(nx,ny)] == 0 or side_of(board[square(nx,ny)]) == -side):
                 add_move(out,from_sq,square(nx,ny))
     elif kind == KING:
         for dx in range(-1,2):
             for dy in range(-1,2):
                 if (dx != 0 or dy != 0) and inside(x+dx,y+dy):
                     var to=square(x+dx,y+dy)
-                    if board[to] == 0 or signi(board[to]) == -side: add_move(out,from_sq,to)
+                    if board[to] == 0 or side_of(board[to]) == -side: add_move(out,from_sq,to)
         var row = 7 if side == 1 else 0
         var key_k = "K" if side == 1 else "k"; var key_q = "Q" if side == 1 else "q"
         if from_sq == square(4,row) and not in_check(white_to_move):
@@ -121,7 +121,7 @@ func pseudo_moves(from_sq:int) -> Array[Dictionary]:
                 var to=square(nx,ny)
                 if board[to] == 0: add_move(out,from_sq,to)
                 else:
-                    if signi(board[to]) == -side: add_move(out,from_sq,to)
+                    if side_of(board[to]) == -side: add_move(out,from_sq,to)
                     break
                 nx+=d[0]; ny+=d[1]
     return out
@@ -132,7 +132,7 @@ func add_move(out:Array[Dictionary], f:int, t:int, promo:int=0):
 func legal_moves() -> Array[Dictionary]:
     var out:Array[Dictionary] = []
     for i in 64:
-        if board[i] != 0 and signi(board[i]) == (1 if white_to_move else -1):
+        if board[i] != 0 and side_of(board[i]) == (1 if white_to_move else -1):
             for m in pseudo_moves(i):
                 var copy = clone()
                 copy.make_move(m)
@@ -144,7 +144,7 @@ func legal_from(sq:int) -> Array[Dictionary]:
     return legal_moves().filter(func(m): return m["from"] == sq)
 
 func make_move(m:Dictionary):
-    var f:int=m["from"]; var t:int=m["to"]; var p=board[f]; var side=signi(p)
+    var f:int=m["from"]; var t:int=m["to"]; var p=board[f]; var side=side_of(p)
     if absi(p)==PAWN or board[t]!=0: halfmove=0
     else: halfmove+=1
     if m.get("ep",false): board[t-8*side]=0
@@ -182,4 +182,4 @@ func result_text() -> String:
     if halfmove>=100: return "НИЧЬЯ — ПРАВИЛО 50 ХОДОВ"
     return "ХОД БЕЛЫХ" if white_to_move else "ХОД ЧЁРНЫХ"
 
-func signi(v:int) -> int: return 1 if v>0 else (-1 if v<0 else 0)
+func side_of(v:int) -> int: return 1 if v>0 else (-1 if v<0 else 0)
