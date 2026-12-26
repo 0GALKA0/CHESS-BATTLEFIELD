@@ -15,6 +15,12 @@ A cross-platform 3D chess game project for Unity 6, targeting Android and Window
 
 See [Docs/ROADMAP.md](Docs/ROADMAP.md) for the full staged plan and [Docs/BUILD_STATUS.md](Docs/BUILD_STATUS.md) for what has and has not been verified.
 
+## Build APK / Windows
+
+A manual GitHub Actions workflow is now provided at **Actions → Build CHESS BATTLEFIELD**. Before running it, add a valid Unity Personal/Pro license file as a repository Actions secret named `UNITY_LICENSE` (Repository → Settings → Secrets and variables → Actions). Select Android to produce `CHESS-BATTLEFIELD.apk`, Windows for the desktop build, or Both. The workflow uploads the finished build as a downloadable Actions artifact. The APK is not present until this workflow completes successfully; a configured Unity license and the Android build modules are required.
+
+For a local build, open Unity 6 and use **CHESS BATTLEFIELD → Build Android APK** or **Build Windows x64**.
+
 ## Open in Unity
 
 1. Install Unity Hub and Unity Editor 6.0 (the project version is recorded in `ProjectSettings/ProjectVersion.txt`).
