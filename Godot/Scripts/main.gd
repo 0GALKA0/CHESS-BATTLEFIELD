@@ -71,8 +71,17 @@ func _piece_mesh(kind:int, white:bool) -> Node3D:
         1:
             _add_sphere(root,0.19,0.65,body)
         2:
-            _add_cylinder(root,0.16,0.12,0.32,gold,0.72)
-            var crest=MeshInstance3D.new(); var s=SphereMesh.new(); s.radius=0.17; s.height=0.34; crest.mesh=s; crest.position=Vector3(0,0.83,0.02); crest.material_override=body; root.add_child(crest)
+            # Knight: sculpted horse head, muzzle, ears and swept mane
+            _add_box(root,Vector3(0.20,0.46,0.18),Vector3(-0.02,0.76,0),body)
+            var horse_head=MeshInstance3D.new(); var hs=SphereMesh.new(); hs.radius=0.19; hs.height=0.38
+            horse_head.mesh=hs; horse_head.position=Vector3(0.12,0.94,-0.01); horse_head.material_override=body; root.add_child(horse_head)
+            _add_box(root,Vector3(0.23,0.12,0.14),Vector3(0.25,0.85,-0.02),body)
+            _add_box(root,Vector3(0.08,0.22,0.07),Vector3(0.02,1.12,-0.09),gold)
+            _add_box(root,Vector3(0.08,0.22,0.07),Vector3(0.02,1.12,0.09),gold)
+            for i in 3:
+                _add_box(root,Vector3(0.10,0.20,0.12),Vector3(-0.15,0.96-i*0.10,0),gold)
+            var eye=MeshInstance3D.new(); var es=SphereMesh.new(); es.radius=0.025; es.height=0.05
+            eye.mesh=es; eye.position=Vector3(0.23,0.99,-0.15); eye.material_override=gold; root.add_child(eye)
         3:
             _add_cylinder(root,0.17,0.12,0.24,gold,0.66)
             _add_sphere(root,0.15,0.85,body)
@@ -80,17 +89,26 @@ func _piece_mesh(kind:int, white:bool) -> Node3D:
             var rifle=MeshInstance3D.new(); var b=BoxMesh.new(); b.size=Vector3(0.62,0.10,0.12); rifle.mesh=b; rifle.position=Vector3(0.28,0.78,0); rifle.material_override=gold; root.add_child(rifle)
             var scope=MeshInstance3D.new(); var c=CylinderMesh.new(); c.top_radius=0.055; c.bottom_radius=0.055; c.height=0.23; scope.mesh=c; scope.rotation_degrees.z=90; scope.position=Vector3(0.25,0.9,0); scope.material_override=body; root.add_child(scope)
         4:
+            # Rook: fortified tower with battlements and arrow slits
             _add_cylinder(root,0.28,0.28,0.35,body,0.7)
-            for x in [-0.16,0.16]:
-                for z in [-0.16,0.16]: _add_box(root,Vector3(0.09,0.22,0.09),Vector3(x,0.98,z),gold)
+            _add_cylinder(root,0.30,0.22,0.10,gold,0.92)
+            for x in [-0.18,0.0,0.18]:
+                for z in [-0.18,0.18]: _add_box(root,Vector3(0.09,0.20,0.09),Vector3(x,1.05,z),gold)
+            for z in [-0.18,0.18]:
+                for x in [-0.16,0.16]: _add_box(root,Vector3(0.045,0.14,0.035),Vector3(x,0.72,z),gold)
         5:
+            # Queen: raised crown with four jewel points
             _add_cylinder(root,0.18,0.32,0.3,gold,0.78)
             _add_sphere(root,0.12,0.9,body)
+            for x in [-0.13,0.13]:
+                for z in [-0.10,0.10]: _add_sphere(root,0.045,1.08,gold)
         6:
             _add_cylinder(root,0.2,0.2,0.35,gold,0.8)
             _add_sphere(root,0.18,0.94,body)
-            _add_box(root,Vector3(0.08,0.36,0.08),Vector3(0,1.22,0),gold)
-            _add_box(root,Vector3(0.3,0.07,0.08),Vector3(0,1.2,0),gold)
+            # King: unmistakable royal cross finial
+            _add_box(root,Vector3(0.09,0.36,0.09),Vector3(0,1.22,0),gold)
+            _add_box(root,Vector3(0.3,0.075,0.09),Vector3(0,1.27,0),gold)
+            _add_sphere(root,0.07,1.43,gold)
     return root
 
 func _add_cylinder(root,r1,r2,h,mat,y):
