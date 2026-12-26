@@ -46,5 +46,17 @@ namespace UnityEngine
  public class GUIStyleState{public Color textColor;} public class GUIStyle{public int fontSize;public FontStyle fontStyle;public TextAnchor alignment;public GUIStyleState normal=new GUIStyleState();public GUIStyle(){}public GUIStyle(GUIStyle o){}}
  public class GUIContent{public static GUIContent none=new GUIContent();} public class GUISkin{public GUIStyle label=new GUIStyle();}
  public static class GUI{public static Matrix4x4 matrix;public static Color color;public static GUISkin skin=new GUISkin();public static void Box(Rect r,GUIContent c){}public static void Label(Rect r,string s){}public static void Label(Rect r,string s,GUIStyle g){}public static bool Button(Rect r,string s)=>false;public static Vector2 BeginScrollView(Rect r,Vector2 p,Rect v)=>p;public static void EndScrollView(){}}
+ public static class PlayerPrefs
+ {
+  static readonly Dictionary<string,string> strings=new Dictionary<string,string>();
+  static readonly Dictionary<string,int> ints=new Dictionary<string,int>();
+  public static bool HasKey(string key)=>strings.ContainsKey(key)||ints.ContainsKey(key);
+  public static string GetString(string key,string fallback="")=>strings.TryGetValue(key,out var value)?value:fallback;
+  public static void SetString(string key,string value)=>strings[key]=value;
+  public static int GetInt(string key,int fallback=0)=>ints.TryGetValue(key,out var value)?value:fallback;
+  public static void SetInt(string key,int value)=>ints[key]=value;
+  public static void DeleteKey(string key){strings.Remove(key);ints.Remove(key);}
+  public static void Save(){}
+ }
  public static class GUIUtility { public static string systemCopyBuffer; }
 }
