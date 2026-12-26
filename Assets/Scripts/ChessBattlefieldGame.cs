@@ -525,6 +525,9 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         gameOver = true; gameResult = "1/2-1/2"; busy = false; status = "НИЧЬЯ — ПРЕТЕНЗИЯ ПРИНЯТА"; ClearSelection(); SaveGame();
     }
 
+    private void OnApplicationPause(bool paused) { if (paused) SaveGame(); }
+    private void OnApplicationQuit() { SaveGame(); }
+
     private const string SavePrefix = "CHESS_BATTLEFIELD_";
 
     private void SaveGame()
