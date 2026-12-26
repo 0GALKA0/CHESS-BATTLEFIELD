@@ -24,7 +24,7 @@ public sealed class BattleWarriorAnimator : MonoBehaviour
         head = Find("head");
         rightArm = Find("rightupperarm", "upperarmright", "mixamorigrightarm", "rightarm");
         rightForearm = Find("rightforearm", "lowerarmright", "mixamorigrightforearm", "rightlowerarm");
-        leftArm = Find("leftupperarm", "upperarmleft", "mixamorიგleftarm", "leftarm");
+        leftArm = Find("leftupperarm", "upperarmleft", "mixamorigleftarm", "leftarm");
         leftForearm = Find("leftforearm", "lowerarmleft", "mixamorigleftforearm", "leftlowerarm");
         leftLeg = Find("leftupleg", "thighleft", "mixamorigleftupleg", "leftthigh");
         leftShin = Find("leftleg", "calfleft", "mixamorigleftleg", "leftcalf");
