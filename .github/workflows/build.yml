@@ -10,6 +10,14 @@ jobs:
           mkdir -p Assets/Art
           curl --fail --location --retry 3 --output Assets/Art/BattleKnight.glb "https://cdn.creativeclaw.co/u/2f16bc49/3d-models/4ef96bd3-d6a5-44d9-a57e-7d2c54014982.glb"
           test -s Assets/Art/BattleKnight.glb
+      - name: Verify Unity license secret
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        run: |
+          if [ -z "$UNITY_LICENSE" ]; then
+            echo "Missing repository Actions secret UNITY_LICENSE. Add a valid Unity .ulf license file in Settings > Secrets and variables > Actions."
+            exit 1
+          fi
       - name: Build Android APK with Unity
         uses: game-ci/unity-builder@v4
         env:
