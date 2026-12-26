@@ -4,6 +4,11 @@ using System.Collections;
 using System.Collections.Generic;
 namespace UnityEngine
 {
+ [AttributeUsage(AttributeTargets.Field)] public sealed class SerializeField:Attribute{}
+ [AttributeUsage(AttributeTargets.Field)] public sealed class HeaderAttribute:Attribute{public HeaderAttribute(string s){}}
+ [AttributeUsage(AttributeTargets.Field)] public sealed class RangeAttribute:Attribute{public RangeAttribute(float a,float b){}}
+ public enum RuntimeInitializeLoadType{AfterSceneLoad}
+ [AttributeUsage(AttributeTargets.Method)] public sealed class RuntimeInitializeOnLoadMethodAttribute:Attribute{public RuntimeInitializeOnLoadMethodAttribute(RuntimeInitializeLoadType t){}}
  public class Object { public static void Destroy(Object value){} public static T FindObjectOfType<T>() where T:class=>null; }
  public class Component:Object { public GameObject gameObject{get;internal set;} public Transform transform=>gameObject.transform; public T GetComponent<T>() where T:class=>gameObject.GetComponent<T>(); public T GetComponentInParent<T>() where T:class=>gameObject.GetComponentInParent<T>(); }
  public class Behaviour:Component{}
