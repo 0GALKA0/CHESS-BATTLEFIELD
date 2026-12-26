@@ -104,6 +104,9 @@ def lathe(name, profile, material, x):
     trim = bpy.context.object
     trim.name = name + "_GoldTrim"
     assign(trim, gold)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.265, minor_radius=.012, major_segments=64, minor_segments=8, location=(x, 0, .22))
+    assign(bpy.context.object, gold)
+    bpy.context.object.name = name + "_UpperBaseFillet"
     return obj
 
 def decorate(kind, faction, x, material):
@@ -136,6 +139,11 @@ def decorate(kind, faction, x, material):
     bpy.ops.mesh.primitive_torus_add(major_radius=.23, minor_radius=.018, major_segments=48, minor_segments=10, location=(x,0,.48))
     assign(bpy.context.object, gold)
     bpy.context.object.name = prefix + "NeckRing"
+    # Fine metallic trim, faction heraldry and rivets make the silhouette readable at board scale.
+    add_primitive("CUBE", prefix+"HeraldicPlate", (x, -.235, .62), (.19, .035, .23), gold)
+    add_primitive("CUBE", prefix+"PlateInset", (x, -.258, .62), (.115, .018, .15), material)
+    for side in (-1, 1):
+        add_primitive("SPHERE", prefix+"Stud", (x + side*.27, 0, .31), (.035, .035, .035), gold)
 
 for faction, material, offset in [("Ivory", ivory, 0), ("Obsidian", obsidian, 8)]:
     for index, (kind, profile) in enumerate(profiles.items()):
