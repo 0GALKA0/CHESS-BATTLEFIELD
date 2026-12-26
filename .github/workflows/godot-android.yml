@@ -19,16 +19,11 @@ jobs:
       - uses: android-actions/setup-android@v3
       - name: Install Android SDK packages
         run: sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" "cmdline-tools;latest"
-      - name: Install Godot 4.3.2 and export templates
-        run: |
-          GODOT_VERSION=4.3.2
-          mkdir -p "$HOME/godot" "$HOME/.local/share/godot/export_templates/$GODOT_VERSION.stable"
-          curl -L --fail "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable/Godot_v$GODOT_VERSION-stable_linux.x86_64.zip" -o "$HOME/godot/godot.zip"
-          unzip -q "$HOME/godot/godot.zip" -d "$HOME/godot"
-          curl -L --fail "https://github.com/godotengine/godot/releases/download/$GODOT_VERSION-stable/Godot_v$GODOT_VERSION-stable_export_templates.tpz" -o "$HOME/godot/templates.tpz"
-          unzip -q "$HOME/godot/templates.tpz" -d "$HOME/godot/templates"
-          cp -a "$HOME/godot/templates/templates/." "$HOME/.local/share/godot/export_templates/$GODOT_VERSION.stable/"
-          echo "$HOME/godot" >> "$GITHUB_PATH"
+      - name: Install Godot 4.8 and export templates
+        uses: lihop/setup-godot@v3
+        with:
+          version: 4.8-stable
+          export-templates: true
       - name: Configure Android signing key
         run: |
           mkdir -p "$HOME/.android"
