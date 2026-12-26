@@ -429,12 +429,12 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             GUI.Label(new Rect(28, 55, w - 56, 28), status, state);
             if (GUI.Button(new Rect(w - 154, 22, 126, 34), ArenaLabel())) NextArena();
             GUI.color = new Color(.08f, .11f, .16f, .96f); GUI.Box(new Rect(18, h - 112, w - 36, 94), GUIContent.none); GUI.color = Color.white;
-            float gap = 7f, bw = (w - 68f) / 3f, y1 = h - 103f, y2 = h - 57f;
+            float bw = (w - 68f) / 3f, y1 = h - 103f, y2 = h - 57f;
             if (GUI.Button(new Rect(26, y1, bw, 38), "НОВАЯ")) ResetGame();
             if (GUI.Button(new Rect(34 + bw, y1, bw, 38), playAgainstAI ? "РЕЖИМ: ИИ" : "2 ИГРОКА")) { playAgainstAI = !playAgainstAI; ResetGame(); }
             if (GUI.Button(new Rect(42 + bw * 2f, y1, bw, 38), "ИИ: " + DifficultyLabel())) aiDepth = aiDepth % 4 + 1;
-            if (GUI.Button(new Rect(26 + bw * .5f, y2, bw, 38), "ОТМЕНИТЬ")) UndoMove();
-            if (GUI.Button(new Rect(34 + bw * 1.5f, y2, bw, 38), "КОПИЯ PGN")) CopyPgn();
+            if (GUI.Button(new Rect(26, y2, bw, 38), "ОТМЕНИТЬ")) UndoMove();
+            if (GUI.Button(new Rect(34 + bw, y2, bw, 38), "КОПИЯ PGN")) CopyPgn();
             if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "НИЧЬЯ")) ClaimDraw();
             if (gameOver && GUI.Button(new Rect(42 + bw * 2f, y2, bw, 38), "ЕЩЁ РАЗ")) ResetGame();
         }
