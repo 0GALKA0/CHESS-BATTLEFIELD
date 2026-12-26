@@ -6,6 +6,26 @@ using UnityEngine;
 
 public static class ChessBattlefieldBuild
 {
+    private const string BattleKnightModel = "Assets/Art/BattleKnight.glb";
+    private const string BattleKnightPrefab = "Assets/Resources/BattleKnight.prefab";
+
+    private static void EnsureBattleKnightPrefab()
+    {
+        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+        GameObject model = AssetDatabase.LoadAssetAtPath<GameObject>(BattleKnightModel);
+        if (model == null)
+            throw new System.Exception("Rigged knight GLB was not imported. Confirm Assets/Art/BattleKnight.glb exists and glTFast imported it.");
+
+        if (!System.IO.Directory.Exists("Assets/Resources")) System.IO.Directory.CreateDirectory("Assets/Resources");
+        GameObject instance = PrefabUtility.InstantiatePrefab(model) as GameObject;
+        if (instance == null) instance = Object.Instantiate(model);
+        instance.name = "BattleKnight";
+        if (instance.GetComponent<BattleWarriorAnimator>() == null) instance.AddComponent<BattleWarriorAnimator>();
+        PrefabUtility.SaveAsPrefabAsset(instance, BattleKnightPrefab);
+        Object.DestroyImmediate(instance);
+        AssetDatabase.SaveAssets();
+    }
+
     private static string[] EnabledScenes()
     {
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
@@ -16,7 +36,7 @@ public static class ChessBattlefieldBuild
     [MenuItem("CHESS BATTLEFIELD/Build Android APK")]
     public static void BuildAndroid()
     {
-        PlayerSettings.companyName = "CHESS BATTLEFIELD";
+        EnsureBattleKnightPrefab();\n        PlayerSettings.companyName = "CHESS BATTLEFIELD";
         PlayerSettings.productName = "CHESS: BATTLEFIELD";
         PlayerSettings.applicationIdentifier = "com.chessbattlefield.game";
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
@@ -38,7 +58,7 @@ public static class ChessBattlefieldBuild
     [MenuItem("CHESS BATTLEFIELD/Build Windows x64")]
     public static void BuildWindows()
     {
-        PlayerSettings.companyName = "CHESS BATTLEFIELD";
+        EnsureBattleKnightPrefab();\n        PlayerSettings.companyName = "CHESS BATTLEFIELD";
         PlayerSettings.productName = "CHESS: BATTLEFIELD";
         PlayerSettings.applicationIdentifier = "com.chessbattlefield.game";
         var options = new BuildPlayerOptions
