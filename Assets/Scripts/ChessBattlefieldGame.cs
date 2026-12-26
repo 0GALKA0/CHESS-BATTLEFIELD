@@ -365,7 +365,8 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         if (GUI.Button(new Rect(190, h - 66, 145, 38), playAgainstAI ? "РЕЖИМ: ИИ" : "РЕЖИМ: 2 ИГРОКА")) { playAgainstAI = !playAgainstAI; ResetGame(); }
         if (GUI.Button(new Rect(346, h - 66, 125, 38), "СЛОЖНОСТЬ: " + aiDepth)) aiDepth = aiDepth % 4 + 1;
         if (GUI.Button(new Rect(482, h - 66, 110, 38), "ОТМЕНИТЬ")) UndoMove();
-        if (GUI.Button(new Rect(605, h - 66, 120, 38), "КОПИЯ PGN")) CopyPgn();\n        GUI.Label(new Rect(735, h - 60, 225, 28), "Выберите фигуру, затем клетку.");
+        if (GUI.Button(new Rect(605, h - 66, 120, 38), "КОПИЯ PGN")) CopyPgn();
+        GUI.Label(new Rect(735, h - 60, 225, 28), "Выберите фигуру, затем клетку.");
         if (!gameOver && CanClaimDraw() && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "ЗАЯВИТЬ НИЧЬЮ")) ClaimDraw();
         if (gameOver && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "СЫГРАТЬ ЕЩЁ")) ResetGame();
         if (moveLog.Count > 0 && w > 800 && Screen.width > Screen.height) { GUI.color = new Color(.025f, .035f, .055f, .88f); GUI.Box(new Rect(w - 190, 110, 170, h - 210), GUIContent.none); GUI.color = Color.white; logScroll = GUI.BeginScrollView(new Rect(w - 182, 118, 154, h - 226), logScroll, new Rect(0, 0, 140, moveLog.Count * 23)); for (int i = 0; i < moveLog.Count; i++) GUI.Label(new Rect(4, i * 23, 135, 22), moveLog[i]); GUI.EndScrollView(); }
