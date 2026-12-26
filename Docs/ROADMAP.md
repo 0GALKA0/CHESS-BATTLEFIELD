@@ -25,7 +25,8 @@
 ## Milestone 3 — stronger chess and analysis
 - [ ] Integrate and validate a stronger UCI chess engine (Stockfish candidate)
 - [ ] Difficulty presets based on calibrated strength, not only search depth
-- [ ] PGN import/export and replay
+- [x] SAN move notation and PGN export
+- [ ] PGN import and replay
 - [ ] Move-by-move evaluation, best line, blunders and accuracy report
 - [ ] Post-game analysis screen and training exercises
 
