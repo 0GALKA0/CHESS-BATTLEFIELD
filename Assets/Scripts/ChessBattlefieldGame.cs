@@ -27,6 +27,8 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private bool busy;
     private bool gameOver;
     private bool draggingCamera;
+    private bool promotionPending;
+    private int promotionFrom, promotionTo;
     private Vector2 logScroll;
     private Vector3 cameraTarget = Vector3.zero;
     private float cameraDistance = 11f;
@@ -47,7 +49,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
 
     private void Update()
     {
-        if (busy || gameOver) return;
+        if (busy || gameOver || promotionPending) return;
         if (playAgainstAI && position.Turn == Side.Black) return;
         if (Input.touchCount >= 2)
         {
@@ -81,8 +83,13 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         int occupant = position[square];
         if (selectedSquare >= 0 && selectedMoves.Exists(m => m.To == square))
         {
+            var promotions = selectedMoves.FindAll(m => m.To == square && m.Promotion != PieceKind.None);
+            if (promotions.Count > 0)
+            {
+                promotionPending = true; promotionFrom = selectedSquare; promotionTo = square;
+                status = "ВЫБЕРИТЕ ПРЕВРАЩЕНИЕ"; return;
+            }
             ChessMove move = selectedMoves.Find(m => m.To == square);
-            if (move.Promotion != PieceKind.None) move = new ChessMove(move.From, move.To, PieceKind.Queen);
             StartCoroutine(PlayMove(move)); return;
         }
         if (occupant != 0 && System.Math.Sign(occupant) == (int)position.Turn)
@@ -298,10 +305,27 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         GUI.Label(new Rect(490, h - 60, 400, 28), "Выберите фигуру, затем клетку для хода.");
         if (gameOver && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "СЫГРАТЬ ЕЩЁ")) ResetGame();
         if (moveLog.Count > 0 && w > 800 && Screen.width > Screen.height) { GUI.color = new Color(.025f, .035f, .055f, .88f); GUI.Box(new Rect(w - 190, 110, 170, h - 210), GUIContent.none); GUI.color = Color.white; logScroll = GUI.BeginScrollView(new Rect(w - 182, 118, 154, h - 226), logScroll, new Rect(0, 0, 140, moveLog.Count * 23)); for (int i = 0; i < moveLog.Count; i++) GUI.Label(new Rect(4, i * 23, 135, 22), moveLog[i]); GUI.EndScrollView(); }
+        if (promotionPending)
+        {
+            float px = (w - 430f) * .5f, py = (h - 150f) * .5f;
+            GUI.color = new Color(.025f, .035f, .055f, .98f); GUI.Box(new Rect(px, py, 430, 150), GUIContent.none); GUI.color = Color.white;
+            GUI.Label(new Rect(px + 18, py + 16, 390, 28), "ВЫБЕРИТЕ ФИГУРУ ДЛЯ ПРЕВРАЩЕНИЯ");
+            if (GUI.Button(new Rect(px + 18, py + 66, 92, 48), "ФЕРЗЬ")) ChoosePromotion(PieceKind.Queen);
+            if (GUI.Button(new Rect(px + 118, py + 66, 92, 48), "ЛАДЬЯ")) ChoosePromotion(PieceKind.Rook);
+            if (GUI.Button(new Rect(px + 218, py + 66, 92, 48), "СЛОН")) ChoosePromotion(PieceKind.Bishop);
+            if (GUI.Button(new Rect(px + 318, py + 66, 92, 48), "КОНЬ")) ChoosePromotion(PieceKind.Knight);
+        }
+    }
+
+    private void ChoosePromotion(PieceKind kind)
+    {
+        if (!promotionPending) return;
+        promotionPending = false;
+        StartCoroutine(PlayMove(new ChessMove(promotionFrom, promotionTo, kind)));
     }
     private void ResetGame()
     {
-        StopAllCoroutines(); busy = false; gameOver = false; position.SetInitial(); selectedSquare = -1; selectedMoves.Clear(); moveLog.Clear(); repetition.Clear(); ClearMarkers();
+        StopAllCoroutines(); busy = false; gameOver = false; promotionPending = false; position.SetInitial(); selectedSquare = -1; selectedMoves.Clear(); moveLog.Clear(); repetition.Clear(); ClearMarkers();
         for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
         CreatePieces(); RecordPosition(); UpdateStatus(); if (playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
     }
