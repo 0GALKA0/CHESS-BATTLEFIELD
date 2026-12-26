@@ -331,12 +331,30 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
         var arena = new GameObject("Arena Pillars"); arena.transform.SetParent(arenaRoot.transform, false);
         for (int x = -1; x <= 1; x += 2) for (int z = -1; z <= 1; z += 2)
         {
-            var pillar = new GameObject("Pillar"); pillar.transform.SetParent(arena.transform);
+            var pillar = new GameObject("Arena Landmark"); pillar.transform.SetParent(arena.transform);
             pillar.transform.position = new Vector3(x * 5.35f, 0f, z * 5.35f);
-            CreatePrimitive(pillar.transform, PrimitiveType.Cylinder, new Vector3(0, 1.35f, 0), new Vector3(.42f, 1.45f, .42f), darkMat);
-            CreatePrimitive(pillar.transform, PrimitiveType.Cylinder, new Vector3(0, .18f, 0), new Vector3(.52f, .12f, .52f), goldMat);
-            CreatePrimitive(pillar.transform, PrimitiveType.Cylinder, new Vector3(0, 2.72f, 0), new Vector3(.52f, .12f, .52f), goldMat);
-            CreatePrimitive(pillar.transform, PrimitiveType.Cube, new Vector3(0, 2.98f, 0), new Vector3(.62f, .18f, .62f), darkMat);
+            if (arenaIndex == 1)
+            {
+                CreatePrimitive(pillar.transform, PrimitiveType.Cube, new Vector3(0, .28f, 0), new Vector3(1.05f, .55f, 1.05f), darkMat);
+                CreatePrimitive(pillar.transform, PrimitiveType.Cube, new Vector3(0, 1.45f, 0), new Vector3(.68f, 1.9f, .68f), darkMat);
+                CreatePrimitive(pillar.transform, PrimitiveType.Cube, new Vector3(0, 2.48f, 0), new Vector3(.9f, .18f, .9f), goldMat);
+                for (int bx = -1; bx <= 1; bx += 2) for (int bz = -1; bz <= 1; bz += 2)
+                    CreatePrimitive(pillar.transform, PrimitiveType.Cube, new Vector3(bx * .31f, 2.75f, bz * .31f), new Vector3(.22f, .42f, .22f), darkMat);
+            }
+            else if (arenaIndex == 2)
+            {
+                CreatePrimitive(pillar.transform, PrimitiveType.Cylinder, new Vector3(0, 1.25f, 0), new Vector3(.36f, 1.35f, .36f), darkMat);
+                CreatePrimitive(pillar.transform, PrimitiveType.Cylinder, new Vector3(0, .16f, 0), new Vector3(.48f, .1f, .48f), goldMat);
+                CreatePrimitive(pillar.transform, PrimitiveType.Sphere, new Vector3(0, 2.72f, 0), new Vector3(.28f, .62f, .28f), goldMat);
+                CreatePrimitive(pillar.transform, PrimitiveType.Cube, new Vector3(0, 2.25f, 0), new Vector3(.16f, .9f, .16f), darkMat);
+            }
+            else
+            {
+                CreatePrimitive(pillar.transform, PrimitiveType.Cylinder, new Vector3(0, 1.35f, 0), new Vector3(.42f, 1.45f, .42f), darkMat);
+                CreatePrimitive(pillar.transform, PrimitiveType.Cylinder, new Vector3(0, .18f, 0), new Vector3(.52f, .12f, .52f), goldMat);
+                CreatePrimitive(pillar.transform, PrimitiveType.Cylinder, new Vector3(0, 2.72f, 0), new Vector3(.52f, .12f, .52f), goldMat);
+                CreatePrimitive(pillar.transform, PrimitiveType.Cube, new Vector3(0, 2.98f, 0), new Vector3(.62f, .18f, .62f), darkMat);
+            }
         }
     }
 
