@@ -177,7 +177,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
             pieceViews[to] = mover; pieceViews[from] = null;
             string san = ChessNotation.ToSan(position, move);
             position.TryMakeMove(move); mover.GetComponent<BoardPiece>().Index = to; mover.transform.position = SquarePosition(to);
-            if (System.Math.Abs(movingPiece) == 6 && System.Math.Abs(to - from) == 2) MoveCastleRook(from, to);
+            if (System.Math.Abs(movingPiece) == 6 && System.Math.Abs(to - from) == 2) yield return StartCoroutine(AnimateCastleRook(from, to));
             if (move.Promotion != PieceKind.None) { Destroy(mover); pieceViews[to] = CreatePieceView(position[to], to); yield return StartCoroutine(AnimatePromotion(pieceViews[to], position[to])); }
             moveLog.Add("Чёрные: " + san);
         }
