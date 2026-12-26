@@ -4,7 +4,7 @@ namespace UnityEditor
  [AttributeUsage(AttributeTargets.Class)] public sealed class InitializeOnLoadAttribute:Attribute{}
  [AttributeUsage(AttributeTargets.Method)] public sealed class MenuItemAttribute:Attribute{public MenuItemAttribute(string path){}}
  public static class EditorApplication{public static Action delayCall;}
- public sealed class EditorBuildSettingsScene{public EditorBuildSettingsScene(string path,bool enabled){}}
+ public sealed class EditorBuildSettingsScene{public bool enabled;public string path;public EditorBuildSettingsScene(string path,bool enabled){this.path=path;this.enabled=enabled;}}
  public static class EditorBuildSettings{public static EditorBuildSettingsScene[] scenes;}
  public enum ImportAssetOptions{ForceSynchronousImport}
  public static class AssetDatabase{public static void Refresh(ImportAssetOptions options){}public static T LoadAssetAtPath<T>(string path) where T:class=>null;public static void SaveAssets(){}}
@@ -13,7 +13,7 @@ namespace UnityEditor
  public enum AndroidArchitecture{ARM64}
  public enum AndroidSdkVersions{AndroidApiLevel26}
  public sealed class AndroidPlayerSettings{public AndroidArchitecture targetArchitectures;public AndroidSdkVersions minSdkVersion;}
- public static class PlayerSettings{public static string companyName,productName,applicationIdentifier;public static UIOrientation defaultInterfaceOrientation;public static AndroidPlayerSettings Android=new AndroidPlayerSettings();}
+ public static class PlayerSettings{public static string companyName,productName,applicationIdentifier;public static UIOrientation defaultInterfaceOrientation;public static AndroidPlayerSettings Android=new AndroidPlayerSettings();public static void SetIcons(NamedBuildTarget t,UnityEngine.Texture2D[] icons,IconKind kind){}} public struct NamedBuildTarget{public static NamedBuildTarget Android=>new NamedBuildTarget();} public enum IconKind{Application}
  public enum BuildTarget{Android,StandaloneWindows64}
  public enum BuildOptions{None}
  public sealed class BuildPlayerOptions{public string[] scenes;public string locationPathName;public BuildTarget target;public BuildOptions options;}
