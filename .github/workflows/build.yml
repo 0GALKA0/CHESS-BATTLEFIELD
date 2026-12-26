@@ -1,15 +1,26 @@
-name: Build CHESS BATTLEFIELD Android APK
+name: Build CHESS BATTLEFIELD Android package
 on: workflow_dispatch
 jobs:
   android:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Download rigged knight model
+      - name: Install Blender and artwork tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender imagemagick librsvg2-bin zip
+      - name: Generate all twelve faction-specific 3D chess figures
+        run: |
+          blender --background --python-exit-code 1 --python Blender/generate_chess_assets.py
+          test "$(find Assets/Art/Generated -maxdepth 1 -name '*.fbx' | wc -l)" -eq 12
+          test -s Assets/Art/Generated/ChessBattlefield_Assets.blend
+      - name: Prepare app artwork and combat model
         run: |
           mkdir -p Assets/Art
+          convert Assets/Art/CHESS_BATTLEFIELD_COVER.svg -resize 512x512^ -gravity center -extent 512x512 Assets/Art/CHESS_BATTLEFIELD_ICON.png
           curl --fail --location --retry 3 --output Assets/Art/BattleKnight.glb "https://cdn.creativeclaw.co/u/2f16bc49/3d-models/4ef96bd3-d6a5-44d9-a57e-7d2c54014982.glb"
           test -s Assets/Art/BattleKnight.glb
+          test -s Assets/Art/CHESS_BATTLEFIELD_ICON.png
       - name: Verify Unity license secret
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -29,10 +40,23 @@ jobs:
           buildMethod: ChessBattlefieldBuild.BuildAndroid
           allowDirtyBuild: true
           androidAppBundle: false
-      - name: Upload APK
+      - name: Pack APK and cover into one ZIP
+        run: |
+          mkdir -p Build/Android/package
+          cp Build/Android/CHESS-BATTLEFIELD.apk Build/Android/package/
+          cp Assets/Art/CHESS_BATTLEFIELD_COVER.svg Build/Android/package/
+          cp Assets/Art/CHESS_BATTLEFIELD_ICON.png Build/Android/package/
+          cat > Build/Android/package/README.txt <<'EOF'
+          CHESS: BATTLEFIELD — Android
+          Install CHESS-BATTLEFIELD.apk on an Android device.
+          The SVG cover and PNG app icon are included as artwork.
+          EOF
+          (cd Build/Android/package && zip -9 -r ../CHESS-BATTLEFIELD-Android.zip .)
+          test -s Build/Android/CHESS-BATTLEFIELD-Android.zip
+      - name: Upload ready-to-download ZIP containing APK
         uses: actions/upload-artifact@v4
         with:
-          name: chess-battlefield-android-apk
-          path: Build/Android/CHESS-BATTLEFIELD.apk
+          name: CHESS-BATTLEFIELD-Android-ZIP
+          path: Build/Android/CHESS-BATTLEFIELD-Android.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 30
