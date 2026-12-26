@@ -12,6 +12,8 @@ A cross-platform 3D chess game project for Unity 6, targeting Android and Window
 - Editor bootstrap creates `Assets/Scenes/Main.unity` and adds it to Build Settings automatically.
 - A .NET 8 regression-test harness and GitHub Actions workflow for chess rules and AI.
 
+See [Docs/ROADMAP.md](Docs/ROADMAP.md) for the full staged plan and what is not implemented yet.
+
 ## Open in Unity
 
 1. Install Unity Hub and Unity Editor 6.0 (the project version is recorded in `ProjectSettings/ProjectVersion.txt`).
