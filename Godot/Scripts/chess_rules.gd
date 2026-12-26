@@ -150,7 +150,7 @@ func make_move(m:Dictionary):
     var f:int=m["from"]; var t:int=m["to"]; var p=board[f]; var side=side_of(p)
     if absi(p)==PAWN or board[t]!=0: halfmove=0
     else: halfmove+=1
-    if m.get("ep",false): board[t-8*side]=0
+    if m.get("ep",false): board[t+8*side]=0
     board[t]=p; board[f]=0
     if absi(p)==PAWN and (t/8==0 or t/8==7): board[t]=side*int(m.get("promotion",QUEEN))
     if absi(p)==KING:
