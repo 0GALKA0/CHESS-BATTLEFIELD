@@ -1,0 +1,257 @@
+using System.Collections;
+using System.Collections.Generic;
+using ChessBattlefield.Core;
+using ChessBattlefield.AI;
+using UnityEngine;
+
+/// <summary>Runtime 3D chess table. The rules are handled only by ChessPosition.</summary>
+public sealed class ChessBattlefieldGame : MonoBehaviour
+{
+    [Header("Match")]
+    [SerializeField] private bool playAgainstAI = true;
+    [SerializeField, Range(1, 4)] private int aiDepth = 2;
+    [SerializeField] private float squareSize = 1f;
+    private readonly ChessPosition position = new ChessPosition();
+    private readonly ChessAi ai = new ChessAi();
+    private readonly GameObject[] pieceViews = new GameObject[64];
+    private readonly Renderer[] tileRenderers = new Renderer[64];
+    private readonly Material[] originalTileMaterials = new Material[64];
+    private readonly List<GameObject> markers = new List<GameObject>();
+    private readonly List<string> moveLog = new List<string>();
+    private Camera gameCamera;
+    private Material lightMat, darkMat, whiteMat, blackMat, goldMat, moveMat, captureMat;
+    private int selectedSquare = -1;
+    private List<ChessMove> selectedMoves = new List<ChessMove>();
+    private string status = "ХОД БЕЛЫХ";
+    private bool busy;
+    private bool gameOver;
+    private Vector2 logScroll;
+    private Vector3 cameraTarget = Vector3.zero;
+    private float cameraDistance = 11f;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    private static void Bootstrap()
+    {
+        if (FindObjectOfType<ChessBattlefieldGame>() != null) return;
+        new GameObject("CHESS BATTLEFIELD Runtime").AddComponent<ChessBattlefieldGame>();
+    }
+
+    private void Start()
+    {
+        CreateMaterials(); CreateCamera(); CreateBoard(); CreateLighting(); CreatePieces(); UpdateStatus();
+    }
+
+    private void Update()
+    {
+        if (busy || gameOver) return;
+        if (playAgainstAI && position.Turn == Side.Black) return;
+        if (Input.touchCount > 0) { if (Input.touchCount == 1 && Input.GetTouch(0).phase == TouchPhase.Began) HandleBoardInput(Input.GetTouch(0).position); }
+        else if (Input.GetMouseButtonDown(0)) HandleBoardInput(Input.mousePosition);
+        float wheel = Input.mouseScrollDelta.y;
+        if (Mathf.Abs(wheel) > 0.01f) { cameraDistance = Mathf.Clamp(cameraDistance - wheel * 0.7f, 7f, 15f); UpdateCamera(); }
+    }
+
+    private void HandleBoardInput(Vector2 screen)
+    {
+        Ray ray = gameCamera.ScreenPointToRay(screen);
+        if (!Physics.Raycast(ray, out RaycastHit hit, 100f)) return;
+        int square = hit.collider.GetComponent<BoardSquare>()?.Index ?? hit.collider.GetComponentInParent<BoardPiece>()?.Index ?? -1;
+        if (square < 0) return;
+        int occupant = position[square];
+        if (selectedSquare >= 0 && selectedMoves.Exists(m => m.To == square))
+        {
+            ChessMove move = selectedMoves.Find(m => m.To == square);
+            if (move.Promotion != PieceKind.None) move = new ChessMove(move.From, move.To, PieceKind.Queen);
+            StartCoroutine(PlayMove(move)); return;
+        }
+        if (occupant != 0 && System.Math.Sign(occupant) == (int)position.Turn)
+        {
+            selectedSquare = square; selectedMoves = position.GetLegalMovesFrom(square); RefreshHighlights();
+        }
+        else ClearSelection();
+    }
+
+    private IEnumerator PlayMove(ChessMove move)
+    {
+        busy = true;
+        int from = move.From, to = move.To;
+        GameObject attacker = pieceViews[from], victim = pieceViews[to];
+        int movingPiece = position[from]; Side movingSide = position.Turn;
+        int capturedSquare = (System.Math.Abs(movingPiece) == 1 && to == position.EnPassantSquare && position[to] == 0) ? to - 8 * (int)movingSide : to;
+        if (capturedSquare != to) victim = pieceViews[capturedSquare];
+        if (victim != null)
+        {
+            // A short cinematic capture beat; later art passes replace primitive pieces with rigged fighters.
+            Vector3 start = attacker.transform.position, target = SquarePosition(to) + Vector3.up * 0.5f;
+            if (victim != null) victim.transform.localScale *= 0.9f;
+            float t = 0f;
+            while (t < 0.22f) { t += Time.deltaTime; attacker.transform.position = Vector3.Lerp(start, target, Mathf.Clamp01(t / 0.22f)); yield return null; }
+            Destroy(victim); pieceViews[capturedSquare] = null;
+        }
+        bool made = position.TryMakeMove(move);
+        if (made)
+        {
+            pieceViews[to] = attacker; pieceViews[from] = null;
+            attacker.GetComponent<BoardPiece>().Index = to;
+            attacker.transform.position = SquarePosition(to);
+            if (System.Math.Abs(movingPiece) == 6 && System.Math.Abs(to - from) == 2) MoveCastleRook(from, to);
+            if (move.Promotion != PieceKind.None) { Destroy(attacker); pieceViews[to] = CreatePieceView(position[to], to); }
+            moveLog.Add((position.Turn == Side.Black ? "Белые: " : "Чёрные: ") + move.ToString());
+        }
+        selectedSquare = -1; selectedMoves.Clear(); ClearMarkers(); UpdateStatus(); busy = false;
+        if (!gameOver && playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
+    }
+
+    private IEnumerator ComputerTurn()
+    {
+        busy = true; status = "КОМПЬЮТЕР ДУМАЕТ…"; yield return new WaitForSeconds(0.35f);
+        ChessMove move = ai.FindBestMove(position, aiDepth);
+        if (position.GetLegalMoves().Contains(move))
+        {
+            int from = move.From, to = move.To; int movingPiece = position[from]; Side movingSide = position.Turn;
+            int capturedSquare = (System.Math.Abs(movingPiece) == 1 && to == position.EnPassantSquare && position[to] == 0) ? to - 8 * (int)movingSide : to;
+            GameObject victim = pieceViews[capturedSquare]; if (victim != null) Destroy(victim); pieceViews[capturedSquare] = null;
+            GameObject mover = pieceViews[from]; pieceViews[to] = mover; pieceViews[from] = null;
+            position.TryMakeMove(move); mover.GetComponent<BoardPiece>().Index = to; mover.transform.position = SquarePosition(to);
+            if (System.Math.Abs(movingPiece) == 6 && System.Math.Abs(to - from) == 2) MoveCastleRook(from, to);
+            if (move.Promotion != PieceKind.None) { Destroy(mover); pieceViews[to] = CreatePieceView(position[to], to); }
+            moveLog.Add("Чёрные: " + move.ToString());
+        }
+        UpdateStatus(); busy = false;
+    }
+
+    private void MoveCastleRook(int kingFrom, int kingTo)
+    {
+        int rookFrom = kingTo > kingFrom ? kingFrom + 3 : kingFrom - 4;
+        int rookTo = kingTo > kingFrom ? kingFrom + 1 : kingFrom - 1;
+        GameObject rook = pieceViews[rookFrom]; pieceViews[rookFrom] = null; pieceViews[rookTo] = rook;
+        if (rook != null) { rook.GetComponent<BoardPiece>().Index = rookTo; rook.transform.position = SquarePosition(rookTo); }
+    }
+
+    private void UpdateStatus()
+    {
+        if (position.IsCheckmate()) { gameOver = true; status = position.Turn == Side.White ? "МАТ — ПОБЕДИЛИ ЧЁРНЫЕ" : "МАТ — ПОБЕДИЛИ БЕЛЫЕ"; }
+        else if (position.IsStalemate() || position.IsDrawByFiftyMoveRule() || position.IsInsufficientMaterial()) { gameOver = true; status = "НИЧЬЯ"; }
+        else status = (position.Turn == Side.White ? "ХОД БЕЛЫХ" : "ХОД ЧЁРНЫХ") + (position.IsInCheck(position.Turn) ? "  •  ШАХ" : "");
+    }
+
+    private void CreateBoard()
+    {
+        var root = new GameObject("Battlefield Chessboard");
+        for (int r = 0; r < 8; r++) for (int f = 0; f < 8; f++)
+        {
+            int index = ChessMove.Square(f, r); var tile = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            tile.name = $"Square_{(char)('a' + f)}{r + 1}"; tile.transform.SetParent(root.transform);
+            tile.transform.position = SquarePosition(index) + Vector3.down * 0.13f; tile.transform.localScale = new Vector3(squareSize, 0.26f, squareSize);
+            var renderer = tile.GetComponent<Renderer>(); renderer.sharedMaterial = ((f + r) & 1) == 0 ? lightMat : darkMat;
+            tileRenderers[index] = renderer; originalTileMaterials[index] = renderer.sharedMaterial;
+            tile.AddComponent<BoardSquare>().Index = index;
+        }
+        var plinth = GameObject.CreatePrimitive(PrimitiveType.Cube); plinth.name = "Obsidian Plinth"; plinth.transform.position = new Vector3(0, -0.34f, 0); plinth.transform.localScale = new Vector3(8.35f, 0.18f, 8.35f); plinth.GetComponent<Renderer>().sharedMaterial = darkMat;
+    }
+
+    private void CreatePieces()
+    {
+        for (int sq = 0; sq < 64; sq++) if (position[sq] != 0) pieceViews[sq] = CreatePieceView(position[sq], sq);
+    }
+
+    private GameObject CreatePieceView(int piece, int square)
+    {
+        int kind = System.Math.Abs(piece); bool white = piece > 0; Material mat = white ? whiteMat : blackMat;
+        var root = new GameObject((white ? "Ivory_" : "Onyx_") + (PieceKind)kind);
+        root.transform.position = SquarePosition(square); var tag = root.AddComponent<BoardPiece>(); tag.Index = square;
+        CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .13f, 0), new Vector3(.38f, .13f, .38f), mat);
+        CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .29f, 0), new Vector3(.29f, .23f, .29f), mat);
+        switch ((PieceKind)kind)
+        {
+            case PieceKind.Pawn:
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, .63f, 0), new Vector3(.23f, .23f, .23f), mat); break;
+            case PieceKind.Rook:
+                CreatePrimitive(root.transform, PrimitiveType.Cube, new Vector3(0, .65f, 0), new Vector3(.43f, .48f, .43f), mat);
+                for (int i = 0; i < 4; i++) CreatePrimitive(root.transform, PrimitiveType.Cube, new Vector3((i % 2 == 0 ? -.15f : .15f), .93f, (i < 2 ? -.15f : .15f)), new Vector3(.13f, .15f, .13f), goldMat); break;
+            case PieceKind.Knight:
+                var horse = CreatePrimitive(root.transform, PrimitiveType.Capsule, new Vector3(0, .72f, .02f), new Vector3(.27f, .42f, .22f), mat); horse.transform.localRotation = Quaternion.Euler(0, 0, -22f); break;
+            case PieceKind.Bishop:
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, .72f, 0), new Vector3(.26f, .39f, .26f), mat);
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, 1.02f, 0), new Vector3(.13f, .13f, .13f), goldMat); break;
+            case PieceKind.Queen:
+                CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .68f, 0), new Vector3(.23f, .34f, .23f), mat);
+                CreatePrimitive(root.transform, PrimitiveType.Sphere, new Vector3(0, 1.08f, 0), new Vector3(.25f, .25f, .25f), goldMat); break;
+            case PieceKind.King:
+                CreatePrimitive(root.transform, PrimitiveType.Cylinder, new Vector3(0, .7f, 0), new Vector3(.25f, .39f, .25f), mat);
+                CreatePrimitive(root.transform, PrimitiveType.Cube, new Vector3(0, 1.16f, 0), new Vector3(.12f, .42f, .12f), goldMat);
+                CreatePrimitive(root.transform, PrimitiveType.Cube, new Vector3(0, 1.18f, 0), new Vector3(.32f, .12f, .12f), goldMat); break;
+        }
+        var collider = root.AddComponent<CapsuleCollider>(); collider.center = new Vector3(0, .55f, 0); collider.height = 1.25f; collider.radius = .34f;
+        return root;
+    }
+
+    private GameObject CreatePrimitive(Transform parent, PrimitiveType type, Vector3 localPos, Vector3 scale, Material mat)
+    {
+        var go = GameObject.CreatePrimitive(type); go.transform.SetParent(parent, false); go.transform.localPosition = localPos; go.transform.localScale = scale; go.GetComponent<Renderer>().sharedMaterial = mat;
+        var collider = go.GetComponent<Collider>(); if (collider != null) Destroy(collider); return go;
+    }
+
+    private Vector3 SquarePosition(int square) => new Vector3(ChessMove.File(square) - 3.5f, .02f, ChessMove.Rank(square) - 3.5f);
+    private void RefreshHighlights()
+    {
+        ClearMarkers(); for (int i = 0; i < 64; i++) tileRenderers[i].sharedMaterial = originalTileMaterials[i];
+        if (selectedSquare >= 0) tileRenderers[selectedSquare].sharedMaterial = goldMat;
+        foreach (var m in selectedMoves)
+        {
+            var marker = GameObject.CreatePrimitive(PrimitiveType.Cylinder); marker.name = "Legal Move Marker"; marker.transform.position = SquarePosition(m.To) + Vector3.up * .03f; marker.transform.localScale = new Vector3(.32f, .025f, .32f); marker.GetComponent<Renderer>().sharedMaterial = position[m.To] == 0 ? moveMat : captureMat; Destroy(marker.GetComponent<Collider>()); markers.Add(marker);
+        }
+    }
+    private void ClearMarkers() { foreach (var m in markers) if (m != null) Destroy(m); markers.Clear(); }
+    private void ClearSelection() { selectedSquare = -1; selectedMoves.Clear(); ClearMarkers(); for (int i = 0; i < 64; i++) tileRenderers[i].sharedMaterial = originalTileMaterials[i]; }
+
+    private void CreateCamera()
+    {
+        gameCamera = Camera.main; if (gameCamera == null) { var go = new GameObject("Main Camera"); go.tag = "MainCamera"; gameCamera = go.AddComponent<Camera>(); }
+        gameCamera.fieldOfView = 42f; UpdateCamera();
+    }
+    private void UpdateCamera() { if (gameCamera == null) return; gameCamera.transform.position = cameraTarget + new Vector3(0, cameraDistance * .78f, -cameraDistance * .62f); gameCamera.transform.LookAt(cameraTarget); }
+    private void CreateLighting()
+    {
+        var lightGo = new GameObject("Battlefield Key Light"); var light = lightGo.AddComponent<Light>(); light.type = LightType.Directional; light.intensity = 1.45f; lightGo.transform.rotation = Quaternion.Euler(48, -32, 0);
+        RenderSettings.ambientLight = new Color(.22f, .24f, .3f); RenderSettings.fog = true; RenderSettings.fogColor = new Color(.035f, .045f, .065f); RenderSettings.fogDensity = .012f;
+    }
+    private void CreateMaterials()
+    {
+        lightMat = Mat(new Color(.67f, .61f, .5f), .2f, .25f); darkMat = Mat(new Color(.055f, .07f, .1f), .65f, .25f);
+        whiteMat = Mat(new Color(.83f, .8f, .7f), .75f, .3f); blackMat = Mat(new Color(.13f, .17f, .23f), .85f, .25f);
+        goldMat = Mat(new Color(.72f, .48f, .17f), .8f, .25f); moveMat = Mat(new Color(.15f, .65f, .42f), .1f, .2f); captureMat = Mat(new Color(.75f, .2f, .16f), .1f, .2f);
+    }
+    private Material Mat(Color color, float metallic, float smooth)
+    {
+        var shader = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Standard"); var m = new Material(shader); m.color = color;
+        if (m.HasProperty("_Metallic")) m.SetFloat("_Metallic", metallic); if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", smooth); return m;
+    }
+
+    private void OnGUI()
+    {
+        float scale = Mathf.Clamp(Screen.width / 1000f, .65f, 1.25f); GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity, new Vector3(scale, scale, 1));
+        float w = Screen.width / scale, h = Screen.height / scale;
+        GUI.color = new Color(.025f, .035f, .055f, .94f); GUI.Box(new Rect(18, 18, w - 36, 76), GUIContent.none); GUI.color = Color.white;
+        GUIStyle title = new GUIStyle(GUI.skin.label) { fontSize = 25, fontStyle = FontStyle.Bold, normal = { textColor = new Color(.9f, .78f, .52f) } };
+        GUI.Label(new Rect(36, 25, 460, 34), "CHESS: BATTLEFIELD", title);
+        GUIStyle state = new GUIStyle(GUI.skin.label) { fontSize = 17, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleRight, normal = { textColor = Color.white } };
+        GUI.Label(new Rect(w - 410, 28, 350, 30), status, state);
+        GUI.color = new Color(.08f, .11f, .16f, .94f); GUI.Box(new Rect(18, h - 78, w - 36, 60), GUIContent.none); GUI.color = Color.white;
+        if (GUI.Button(new Rect(34, h - 66, 145, 38), "НОВАЯ ПАРТИЯ")) ResetGame();
+        if (GUI.Button(new Rect(190, h - 66, 145, 38), playAgainstAI ? "РЕЖИМ: ИИ" : "РЕЖИМ: 2 ИГРОКА")) { playAgainstAI = !playAgainstAI; ResetGame(); }
+        if (GUI.Button(new Rect(346, h - 66, 125, 38), "СЛОЖНОСТЬ: " + aiDepth)) aiDepth = aiDepth % 4 + 1;
+        GUI.Label(new Rect(490, h - 60, 400, 28), "Выберите фигуру, затем клетку для хода.");
+        if (gameOver && GUI.Button(new Rect(w - 180, h - 66, 145, 38), "СЫГРАТЬ ЕЩЁ")) ResetGame();
+        if (moveLog.Count > 0 && w > 800) { GUI.color = new Color(.025f, .035f, .055f, .88f); GUI.Box(new Rect(w - 190, 110, 170, h - 210), GUIContent.none); GUI.color = Color.white; logScroll = GUI.BeginScrollView(new Rect(w - 182, 118, 154, h - 226), logScroll, new Rect(0, 0, 140, moveLog.Count * 23)); for (int i = 0; i < moveLog.Count; i++) GUI.Label(new Rect(4, i * 23, 135, 22), moveLog[i]); GUI.EndScrollView(); }
+    }
+    private void ResetGame()
+    {
+        StopAllCoroutines(); busy = false; gameOver = false; position.SetInitial(); selectedSquare = -1; selectedMoves.Clear(); moveLog.Clear(); ClearMarkers();
+        for (int i = 0; i < 64; i++) { if (pieceViews[i] != null) Destroy(pieceViews[i]); pieceViews[i] = null; }
+        CreatePieces(); UpdateStatus(); if (playAgainstAI && position.Turn == Side.Black) StartCoroutine(ComputerTurn());
+    }
+}
+
+public sealed class BoardSquare : MonoBehaviour { public int Index; }
+public sealed class BoardPiece : MonoBehaviour { public int Index; }
