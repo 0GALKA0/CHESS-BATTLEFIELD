@@ -6,7 +6,7 @@ A cross-platform 3D chess game project for Unity 6, targeting Android and Window
 
 - Runtime-generated 3D board and stylized chess-piece placeholders.
 - Blender script for generating reusable metallic placeholder piece meshes.
-- Orthodox move validation in a standalone C# rules engine: check, checkmate, stalemate, castling, en-passant, promotion and fifty-move draw.
+- Orthodox move validation in a standalone C# rules engine: check, checkmate, stalemate, castling, en-passant, promotion and 50-move draw claims, 75-move automatic draw and fivefold repetition draw.
 - Local alpha-beta AI with move ordering and a capture quiescence search; four selectable search-depth presets.
 - Human vs AI and two-player local modes.
 - Legal-move highlights, move list, match reset and brief capture animation and camera push.
