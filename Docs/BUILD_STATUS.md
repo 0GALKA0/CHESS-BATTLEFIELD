@@ -1,9 +1,10 @@
 # Current verification status
 
 Last verified source milestone:
-- 34 regression assertions pass in GitHub Actions.
+- 36 regression assertions are included; the latest run is pending verification.
 - Standard chess perft checks pass through depth 4 from the initial position, depth 3 on Kiwipete, and additional endgame / promotion positions.
-- Tests cover pins, castling through attacked squares, en-passant legality, promotion, checkmate, stalemate and FEN serialization.
+- Tests cover pins, castling through attacked squares, en-passant legality, promotion, checkmate, stalemate, FEN serialization, effective en-passant repetition identity and the 75-move threshold.
+- Repetition identity now ignores an en-passant target when no legal en-passant capture exists. Threefold repetition and the 50-move rule are claimable in-game; fivefold repetition and the 75-move rule end the game automatically.
 - The standalone AI returns a legal move in the test position.
 - The Unity runtime controller and Editor scene-bootstrap scripts compile against a small compile-time Unity API stub surface.
 
