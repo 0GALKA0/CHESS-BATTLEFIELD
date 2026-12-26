@@ -42,7 +42,7 @@ namespace UnityEngine
  public class WaitForSeconds{public WaitForSeconds(float s){}}
  public struct Rect{public Rect(float x,float y,float w,float h){}}
  public struct Matrix4x4{public static Matrix4x4 TRS(Vector3 p,Quaternion q,Vector3 s)=>new Matrix4x4();}
- public enum FontStyle{Normal,Bold,Italic} public enum TextAnchor{MiddleRight}
+ public enum FontStyle{Normal,Bold,Italic} public enum TextAnchor{MiddleLeft,MiddleRight}
  public class GUIStyleState{public Color textColor;} public class GUIStyle{public int fontSize;public FontStyle fontStyle;public TextAnchor alignment;public GUIStyleState normal=new GUIStyleState();public GUIStyle(){}public GUIStyle(GUIStyle o){}}
  public class GUIContent{public static GUIContent none=new GUIContent();} public class GUISkin{public GUIStyle label=new GUIStyle();}
  public static class GUI{public static Matrix4x4 matrix;public static Color color;public static GUISkin skin=new GUISkin();public static void Box(Rect r,GUIContent c){}public static void Label(Rect r,string s){}public static void Label(Rect r,string s,GUIStyle g){}public static bool Button(Rect r,string s)=>false;public static Vector2 BeginScrollView(Rect r,Vector2 p,Rect v)=>p;public static void EndScrollView(){}}
