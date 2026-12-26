@@ -36,7 +36,8 @@ public static class ChessBattlefieldBuild
     [MenuItem("CHESS BATTLEFIELD/Build Android APK")]
     public static void BuildAndroid()
     {
-        EnsureBattleKnightPrefab();\n        PlayerSettings.companyName = "CHESS BATTLEFIELD";
+        EnsureBattleKnightPrefab();
+        PlayerSettings.companyName = "CHESS BATTLEFIELD";
         PlayerSettings.productName = "CHESS: BATTLEFIELD";
         PlayerSettings.applicationIdentifier = "com.chessbattlefield.game";
         PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
@@ -58,7 +59,8 @@ public static class ChessBattlefieldBuild
     [MenuItem("CHESS BATTLEFIELD/Build Windows x64")]
     public static void BuildWindows()
     {
-        EnsureBattleKnightPrefab();\n        PlayerSettings.companyName = "CHESS BATTLEFIELD";
+        EnsureBattleKnightPrefab();
+        PlayerSettings.companyName = "CHESS BATTLEFIELD";
         PlayerSettings.productName = "CHESS: BATTLEFIELD";
         PlayerSettings.applicationIdentifier = "com.chessbattlefield.game";
         var options = new BuildPlayerOptions
