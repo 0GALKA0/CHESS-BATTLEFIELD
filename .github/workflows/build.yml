@@ -28,6 +28,10 @@ jobs:
     if: ${{ github.event.inputs.platform == 'Both' || github.event.inputs.platform == matrix.platform }}
     steps:
       - uses: actions/checkout@v4
+      - name: Download rigged knight asset
+        run: |
+          mkdir -p Assets/Art
+          curl --fail --location --retry 3 --output Assets/Art/BattleKnight.glb "https://cdn.creativeclaw.co/u/2f16bc49/3d-models/4ef96bd3-d6a5-44d9-a57e-7d2c54014982.glb"
       - name: Build with Unity
         uses: game-ci/unity-builder@v4
         env:
