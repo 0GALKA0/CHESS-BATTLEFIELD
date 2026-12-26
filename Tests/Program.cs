@@ -1,13 +1,20 @@
-using ChessBattlefield.Core;using ChessBattlefield.AI;
-static class Tests{
- static int n;static void A(bool v,string s){n++;if(!v)throw new Exception("FAILED: "+s);Console.WriteLine("PASS "+s);}
- static long Perft(ChessPosition p,int d){if(d==0)return 1;long n=0;foreach(var m in p.GetLegalMoves()){var c=p.Clone();c.ApplyUnchecked(m);n+=Perft(c,d-1);}return n;}
- static void Main(){
- var p=new ChessPosition();A(Perft(p,1)==20,"perft start depth 1");A(Perft(p,2)==400,"perft start depth 2");A(Perft(p,3)==8902,"perft start depth 3");
- foreach(var u in new[]{"e2e4","e7e5","g1f3","b8c6","f1b5"}){var m=p.GetLegalMoves().Find(x=>x.ToString()==u);A(p.TryMakeMove(m),"opening "+u);}
- p.LoadFen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");var ms=p.GetLegalMoves();A(ms.Exists(x=>x.ToString()=="e1g1")&&ms.Exists(x=>x.ToString()=="e1c1"),"both castles generated");A(p.TryMakeMove(ms.Find(x=>x.ToString()=="e1g1")),"castle executes");A(p[5,0]==4&&p[6,0]==6,"rook and king relocated");
- p.LoadFen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1");A(p.GetLegalMoves().Exists(x=>x.ToString()=="e5d6"),"en passant generated");A(p.TryMakeMove(p.GetLegalMoves().Find(x=>x.ToString()=="e5d6")),"en passant executes");A(p[3,4]==0&&p[3,5]==1,"en passant removes pawn");
- p.LoadFen("7k/P7/8/8/8/8/8/7K w - - 0 1");ms=p.GetLegalMoves();A(ms.Exists(x=>x.ToString()=="a7a8q")&&ms.Exists(x=>x.ToString()=="a7a8n"),"promotion choices");A(p.TryMakeMove(ms.Find(x=>x.ToString()=="a7a8n"))&&p[0,7]==2,"underpromotion executes");
- p.LoadFen("7k/6Q1/6K1/8/8/8/8/8 b - - 0 1");A(p.IsCheckmate(),"checkmate");p.LoadFen("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1");A(p.IsStalemate(),"stalemate");
- p.SetInitial();var ai=new ChessAi();var best=ai.FindBestMove(p,2);A(p.GetLegalMoves().Contains(best),"AI returns legal move");A(ai.LastNodes>0,"AI search ran");Console.WriteLine("ALL TESTS PASSED: "+n);
-}}
+using ChessBattlefield.Core;
+using ChessBattlefield.AI;
+
+static class Tests
+{
+    static int checks;
+    static void Assert(bool value,string name){checks++;if(!value)throw new Exception("FAILED: "+name);Console.WriteLine("PASS "+name);}
+    static long Perft(ChessPosition p,int depth){if(depth==0)return 1;long n=0;foreach(var m in p.GetLegalMoves()){var c=p.Clone();c.ApplyUnchecked(m);n+=Perft(c,depth-1);}return n;}
+    static void Main()
+    {
+        var start=new ChessPosition();Assert(Perft(start,1)==20,"initial position perft depth 1 = 20");Assert(Perft(start,2)==400,"initial position perft depth 2 = 400");Assert(Perft(start,3)==8902,"initial position perft depth 3 = 8902");
+        var p=new ChessPosition();p.LoadFen("r3k2r/p1ppqpb1/bn2pnp1/2pP4/1p2P3/2N2N2/PPQBBPPP/R3K2R w KQkq - 0 1");Assert(Perft(p,1)==48,"Kiwipete perft depth 1 = 48");Assert(Perft(p,2)==2039,"Kiwipete perft depth 2 = 2039");p.SetInitial();foreach(var uci in new[]{"e2e4","e7e5","g1f3","b8c6","f1b5"}){var m=p.GetLegalMoves().Find(x=>x.ToString()==uci);Assert(p.TryMakeMove(m),"legal opening move "+uci);}Assert(p.Turn==Side.Black,"side to move changes");
+        p.LoadFen("r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1");var castle=p.GetLegalMoves();Assert(castle.Exists(m=>m.ToString()=="e1g1")&&castle.Exists(m=>m.ToString()=="e1c1"),"both white castling moves available");Assert(p.TryMakeMove(castle.Find(m=>m.ToString()=="e1g1")),"kingside castling executes");Assert(p[5,0]==4&&p[6,0]==6,"castling moves rook and king");
+        p.LoadFen("4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 1");Assert(p.GetLegalMoves().Exists(m=>m.ToString()=="e5d6"),"en passant capture available");Assert(p.TryMakeMove(p.GetLegalMoves().Find(m=>m.ToString()=="e5d6")),"en passant executes");Assert(p[3,4]==0&&p[3,5]==1,"en passant removes captured pawn");
+        p.LoadFen("7k/P7/8/8/8/8/8/7K w - - 0 1");var promos=p.GetLegalMoves();Assert(promos.Exists(m=>m.ToString()=="a7a8q")&&promos.Exists(m=>m.ToString()=="a7a8n"),"promotion choices generated");Assert(p.TryMakeMove(promos.Find(m=>m.ToString()=="a7a8n"))&&p[0,7]==2,"knight promotion executes");
+        p.LoadFen("7k/6Q1/6K1/8/8/8/8/8 b - - 0 1");Assert(p.IsCheckmate(),"checkmate detected");p.LoadFen("7k/5Q2/6K1/8/8/8/8/8 b - - 0 1");Assert(p.IsStalemate(),"stalemate detected");
+        p.SetInitial();Assert(p.RepetitionKey()=="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq -","FEN repetition key");var ai=new ChessAi();var best=ai.FindBestMove(p,2);Assert(p.GetLegalMoves().Contains(best),"AI returns a legal move");Assert(ai.LastNodes>0,"AI searches nodes");
+        Console.WriteLine($"ALL TESTS PASSED: {checks}");
+    }
+}
