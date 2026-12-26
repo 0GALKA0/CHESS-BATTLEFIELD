@@ -36,6 +36,7 @@ public static class ChessBattlefieldBuild
     [MenuItem("CHESS BATTLEFIELD/Build Android APK")]
     public static void BuildAndroid()
     {
+        ChessBattlefieldSceneSetup.EnsureMainScene();
         EnsureBattleKnightPrefab();
         PlayerSettings.companyName = "CHESS BATTLEFIELD";
         PlayerSettings.productName = "CHESS: BATTLEFIELD";
@@ -59,6 +60,7 @@ public static class ChessBattlefieldBuild
     [MenuItem("CHESS BATTLEFIELD/Build Windows x64")]
     public static void BuildWindows()
     {
+        ChessBattlefieldSceneSetup.EnsureMainScene();
         EnsureBattleKnightPrefab();
         PlayerSettings.companyName = "CHESS BATTLEFIELD";
         PlayerSettings.productName = "CHESS: BATTLEFIELD";
