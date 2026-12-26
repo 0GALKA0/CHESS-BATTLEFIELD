@@ -242,6 +242,7 @@ public sealed class ChessBattlefieldGame : MonoBehaviour
     private void CreateCamera()
     {
         gameCamera = Camera.main; if (gameCamera == null) { var go = new GameObject("Main Camera"); go.tag = "MainCamera"; gameCamera = go.AddComponent<Camera>(); }
+        gameCamera.clearFlags = CameraClearFlags.SolidColor; gameCamera.backgroundColor = new Color(.018f, .024f, .038f);
         UpdateCamera();
     }
     private void UpdateCamera() { if (gameCamera == null) return; float aspect = Mathf.Max(.4f, (float)Screen.width / Screen.height); float horizontalFov = 48f; gameCamera.fieldOfView = 2f * Mathf.Atan(Mathf.Tan(horizontalFov * .5f * Mathf.Deg2Rad) / aspect) * Mathf.Rad2Deg; Vector3 orbit = Quaternion.Euler(cameraPitch, cameraYaw, 0f) * Vector3.back * cameraDistance; gameCamera.transform.position = cameraTarget + orbit; gameCamera.transform.LookAt(cameraTarget); }
