@@ -141,7 +141,10 @@ func legal_moves() -> Array[Dictionary]:
     return out
 
 func legal_from(sq:int) -> Array[Dictionary]:
-    return legal_moves().filter(func(m): return m["from"] == sq)
+    var out:Array[Dictionary] = []
+    for m in legal_moves():
+        if m["from"] == sq: out.append(m)
+    return out
 
 func make_move(m:Dictionary):
     var f:int=m["from"]; var t:int=m["to"]; var p=board[f]; var side=side_of(p)
@@ -163,7 +166,7 @@ func make_move(m:Dictionary):
     if f==56 or t==56: castle["Q"]=false
     if f==7 or t==7: castle["k"]=false
     if f==0 or t==0: castle["q"]=false
-    ep_square=(f+t)/2 if absi(p)==PAWN and absi(t-f)==16 else -1
+    ep_square=int((f+t)/2) if absi(p)==PAWN and absi(t-f)==16 else -1
     if not white_to_move: fullmove+=1
     white_to_move=not white_to_move
 
