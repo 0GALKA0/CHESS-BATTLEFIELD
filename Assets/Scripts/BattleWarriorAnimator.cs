@@ -73,6 +73,11 @@ public sealed class BattleWarriorAnimator : MonoBehaviour
 
     public IEnumerator PlayAttack(int pieceKind)
     {
+        if (pieceKind == 3)
+        {
+            yield return StartCoroutine(PlaySniperShot());
+            yield break;
+        }
         Vector3 start = transform.position;
         Vector3 forward = transform.forward;
         float reach = pieceKind == 2 ? .72f : pieceKind == 4 ? .34f : pieceKind == 3 ? .28f : pieceKind == 6 ? .48f : pieceKind == 5 ? .58f : .42f;
@@ -142,6 +147,68 @@ public sealed class BattleWarriorAnimator : MonoBehaviour
         }
         transform.position = start;
         ResetPose();
+    }
+
+    private IEnumerator PlaySniperShot()
+    {
+        Vector3 home = transform.position;
+        Quaternion facing = transform.rotation;
+        // The bishop plants both feet, shoulders the rifle and settles behind the optic.
+        float t = 0f;
+        while (t < .42f)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / .42f);
+            Pose(hips, hipsRest, new Vector3(5f, 0f, 0f), p);
+            Pose(spine, spineRest, new Vector3(-18f, 0f, -4f), p);
+            Pose(chest, chestRest, new Vector3(-8f, 0f, 0f), p);
+            Pose(head, headRest, new Vector3(18f, 0f, 0f), p);
+            Pose(rightArm, rightArmRest, new Vector3(-72f, 0f, -18f), p);
+            Pose(rightForearm, rightForearmRest, new Vector3(-82f, 0f, 0f), p);
+            Pose(leftArm, leftArmRest, new Vector3(-48f, 0f, 24f), p);
+            Pose(leftForearm, leftForearmRest, new Vector3(-34f, 0f, 0f), p);
+            Pose(leftLeg, leftLegRest, new Vector3(8f, 0f, 0f), p);
+            Pose(rightLeg, rightLegRest, new Vector3(-6f, 0f, 0f), p);
+            transform.position = home - transform.forward * (.06f * p);
+            yield return null;
+        }
+        // Tiny breath hold: a sniper steadies the barrel before the shot.
+        t = 0f;
+        while (t < .28f)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / .28f);
+            float breath = Mathf.Sin(p * Mathf.PI * 2f) * .8f;
+            Pose(chest, chestRest, new Vector3(-8f + breath, 0f, 0f), 1f);
+            Pose(head, headRest, new Vector3(18f, 0f, breath * .25f), 1f);
+            yield return null;
+        }
+        // Single sharp trigger pull and shoulder recoil.
+        t = 0f;
+        while (t < .10f)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / .10f);
+            Pose(rightArm, rightArmRest, new Vector3(-72f + 9f * p, 0f, -18f), 1f);
+            Pose(rightForearm, rightForearmRest, new Vector3(-82f + 12f * p, 0f, 0f), 1f);
+            Pose(spine, spineRest, new Vector3(-18f + 12f * p, 0f, -4f), 1f);
+            transform.position = home - transform.forward * (.06f + .12f * p);
+            yield return null;
+        }
+        // Hold the sight picture for a beat, then lower the rifle and recover.
+        t = 0f;
+        while (t < .30f)
+        {
+            t += Time.deltaTime;
+            float p = Mathf.Clamp01(t / .30f);
+            Pose(rightArm, rightArmRest, new Vector3(-63f, 0f, -18f), 1f - p * .25f);
+            Pose(leftArm, leftArmRest, new Vector3(-42f, 0f, 24f), 1f - p * .25f);
+            transform.position = Vector3.Lerp(home - transform.forward * .18f, home, p);
+            yield return null;
+        }
+        ResetPose();
+        transform.position = home;
+        transform.rotation = facing;
     }
 
     public IEnumerator PlayDefeat(Vector3 hitDirection)
