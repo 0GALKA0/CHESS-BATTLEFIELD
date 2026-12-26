@@ -1,52 +1,30 @@
-name: Build CHESS BATTLEFIELD
-on:
-  workflow_dispatch:
-    inputs:
-      platform:
-        description: Build target
-        required: true
-        type: choice
-        options:
-          - Android
-          - Windows
-          - Both
+name: Build CHESS BATTLEFIELD Android APK
+on: workflow_dispatch
 jobs:
-  build:
+  android:
     runs-on: ubuntu-latest
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - platform: Android
-            target: Android
-            method: ChessBattlefieldBuild.BuildAndroid
-            artifact: chess-battlefield-android
-          - platform: Windows
-            target: StandaloneWindows64
-            method: ChessBattlefieldBuild.BuildWindows
-            artifact: chess-battlefield-windows
-    if: ${{ github.event.inputs.platform == 'Both' || github.event.inputs.platform == matrix.platform }}
     steps:
       - uses: actions/checkout@v4
-      - name: Download rigged knight asset
+      - name: Download rigged knight model
         run: |
           mkdir -p Assets/Art
           curl --fail --location --retry 3 --output Assets/Art/BattleKnight.glb "https://cdn.creativeclaw.co/u/2f16bc49/3d-models/4ef96bd3-d6a5-44d9-a57e-7d2c54014982.glb"
-      - name: Build with Unity
+          test -s Assets/Art/BattleKnight.glb
+      - name: Build Android APK with Unity
         uses: game-ci/unity-builder@v4
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
         with:
           projectPath: .
           unityVersion: 6000.0.32f1
-          targetPlatform: ${{ matrix.target }}
-          buildMethod: ${{ matrix.method }}
+          targetPlatform: Android
+          buildMethod: ChessBattlefieldBuild.BuildAndroid
           allowDirtyBuild: true
           androidAppBundle: false
-      - name: Upload build
+      - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: ${{ matrix.artifact }}
-          path: Build/
+          name: chess-battlefield-android-apk
+          path: Build/Android/CHESS-BATTLEFIELD.apk
           if-no-files-found: error
           retention-days: 14
