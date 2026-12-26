@@ -81,6 +81,19 @@ func _finish_attack():
     rotation=rest_rotation
     animating=false
 
+func play_check_block() -> Tween:
+    animating=true
+    var tween=create_tween()
+    tween.set_trans(Tween.TRANS_CUBIC)
+    tween.set_ease(Tween.EASE_OUT)
+    tween.tween_property(self,"rotation:y",rotation.y+0.22,0.16)
+    tween.parallel().tween_property(self,"position",position+Vector3(0,0.12,0.06),0.16)
+    tween.tween_interval(0.12)
+    tween.tween_property(self,"rotation:y",rest_rotation.y,0.24)
+    tween.parallel().tween_property(self,"position",rest_position,0.24)
+    tween.finished.connect(_finish_attack)
+    return tween
+
 func play_checkmate_fall() -> Tween:
     animating=true
     var tween=create_tween()
