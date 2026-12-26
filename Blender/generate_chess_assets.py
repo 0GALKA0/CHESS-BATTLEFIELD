@@ -1,9 +1,13 @@
-# Blender 3.6+ / 4.x — generate reusable stylized chess-piece placeholder meshes.
-import bpy, math
+# Blender 3.6+ / 4.x — generate and export stylized CHESS: BATTLEFIELD faction pieces.
+import bpy, math, os
 from mathutils import Vector
 
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
+
+ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+OUT = os.path.join(ROOT, "Assets", "Art", "Generated")
+os.makedirs(OUT, exist_ok=True)
 
 def make_mat(name, color, metallic, roughness):
     m = bpy.data.materials.new(name)
@@ -28,9 +32,37 @@ profiles = {
     "King": [(0,.4),(.1,.44),(.18,.30),(.65,.23),(.82,.30),(.98,.18),(1.12,.22),(1.28,.13)]
 }
 
+def assign(obj, material):
+    if obj.type == "MESH":
+        obj.data.materials.append(material)
+        for poly in obj.data.polygons:
+            poly.use_smooth = True
+    return obj
+
+def add_primitive(kind, name, location, scale, material, rotation=None):
+    if kind == "SPHERE":
+        bpy.ops.mesh.primitive_uv_sphere_add(segments=24, ring_count=16, location=location)
+    elif kind == "CUBE":
+        bpy.ops.mesh.primitive_cube_add(size=1, location=location)
+    elif kind == "CONE":
+        bpy.ops.mesh.primitive_cone_add(vertices=32, radius1=scale[0], radius2=0, depth=scale[2], location=location)
+        obj = bpy.context.object
+        obj.name = name
+        assign(obj, material)
+        return obj
+    else:
+        bpy.ops.mesh.primitive_cylinder_add(vertices=32, radius=scale[0], depth=scale[2], location=location)
+    obj = bpy.context.object
+    obj.name = name
+    obj.dimensions = scale
+    if rotation:
+        obj.rotation_euler = rotation
+    assign(obj, material)
+    return obj
+
 def lathe(name, profile, material, x):
     verts, faces = [], []
-    sides = 48
+    sides = 64
     for z, radius in profile:
         for i in range(sides):
             a = 2 * math.pi * i / sides
@@ -42,25 +74,82 @@ def lathe(name, profile, material, x):
             c = (j + 1) * sides + (i + 1) % sides
             d = (j + 1) * sides + i
             faces.append((a, b, c, d))
+    bottom_center = len(verts)
+    verts.append((0, 0, profile[0][0]))
+    top_center = len(verts)
+    verts.append((0, 0, profile[-1][0]))
+    for i in range(sides):
+        faces.append((bottom_center, (i + 1) % sides, i))
+        top = (len(profile) - 1) * sides
+        faces.append((top_center, top + i, top + (i + 1) % sides))
     mesh = bpy.data.meshes.new(name + "Mesh")
     mesh.from_pydata(verts, [], faces)
     mesh.materials.append(material)
+    mesh.update()
     obj = bpy.data.objects.new(name, mesh)
     bpy.context.collection.objects.link(obj)
     obj.location.x = x
+    for poly in mesh.polygons:
+        poly.use_smooth = len(poly.vertices) == 4
     bevel = obj.modifiers.new("Soft forged edges", "BEVEL")
-    bevel.width, bevel.segments = .035, 3
+    bevel.width, bevel.segments = .018, 3
     obj.modifiers.new("Weighted normals", "WEIGHTED_NORMAL")
-    bpy.ops.mesh.primitive_torus_add(major_radius=.32, minor_radius=.025, major_segments=48, minor_segments=12, location=(x, 0, .12))
+    bpy.ops.mesh.primitive_torus_add(major_radius=.32, minor_radius=.025, major_segments=64, minor_segments=12, location=(x, 0, .12))
     trim = bpy.context.object
     trim.name = name + "_GoldTrim"
-    trim.data.materials.append(gold)
+    assign(trim, gold)
     return obj
+
+def decorate(kind, faction, x, material):
+    prefix = faction + "_" + kind + "_"
+    if kind == "Pawn":
+        add_primitive("SPHERE", prefix+"Head", (x,0,.91), (.22,.22,.22), material)
+        add_primitive("CONE", prefix+"Crown", (x,0,1.04), (.12,.12,.16), gold)
+    elif kind == "Rook":
+        for sx in (-1,1):
+            for sy in (-1,1):
+                add_primitive("CUBE", prefix+"Battlement", (x+sx*.17,sy*.17,1.22), (.13,.13,.22), gold)
+    elif kind == "Knight":
+        # A readable horse-head silhouette with muzzle, ears and mane.
+        add_primitive("SPHERE", prefix+"HorseHead", (x,0,1.02), (.25,.19,.34), material, (0, math.radians(-18), 0))
+        add_primitive("SPHERE", prefix+"Muzzle", (x,.13,.92), (.17,.14,.15), gold)
+        add_primitive("CONE", prefix+"EarA", (x-.12,-.01,1.31), (.09,.09,.22), material, (0, math.radians(-12), 0))
+        add_primitive("CONE", prefix+"EarB", (x+.12,-.01,1.31), (.09,.09,.22), material, (0, math.radians(12), 0))
+        add_primitive("CUBE", prefix+"Mane", (x,-.15,.94), (.16,.13,.39), gold, (math.radians(-18),0,0))
+    elif kind == "Bishop":
+        add_primitive("SPHERE", prefix+"Orb", (x,0,1.26), (.14,.14,.18), gold)
+        add_primitive("CUBE", prefix+"MitreCut", (x,0,1.26), (.045,.31,.045), material, (0,0,math.radians(35)))
+    elif kind == "Queen":
+        for i in range(8):
+            a = i * math.tau / 8
+            add_primitive("CONE", prefix+"CrownPoint", (x+math.cos(a)*.23, math.sin(a)*.23, 1.27), (.065,.065,.22), gold)
+        add_primitive("SPHERE", prefix+"CrownOrb", (x,0,1.36), (.12,.12,.12), gold)
+    elif kind == "King":
+        add_primitive("CUBE", prefix+"CrossStem", (x,0,1.39), (.10,.10,.34), gold)
+        add_primitive("CUBE", prefix+"CrossArm", (x,0,1.43), (.29,.10,.10), gold)
+    bpy.ops.mesh.primitive_torus_add(major_radius=.23, minor_radius=.018, major_segments=48, minor_segments=10, location=(x,0,.48))
+    assign(bpy.context.object, gold)
+    bpy.context.object.name = prefix + "NeckRing"
 
 for faction, material, offset in [("Ivory", ivory, 0), ("Obsidian", obsidian, 8)]:
     for index, (kind, profile) in enumerate(profiles.items()):
-        lathe(f"{faction}_{kind}", profile, material, offset + index * 1.1)
+        x = offset + index * 1.45
+        before = set(bpy.data.objects)
+        lathe(f"{faction}_{kind}", profile, material, x)
+        decorate(kind, faction, x, material)
+        created = [obj for obj in bpy.data.objects if obj not in before]
+        bpy.ops.object.select_all(action="DESELECT")
+        for obj in created:
+            obj.select_set(True)
+        bpy.context.view_layer.objects.active = created[0]
+        bpy.ops.export_scene.fbx(
+            filepath=os.path.join(OUT, f"{faction}_{kind}.fbx"),
+            use_selection=True, apply_scale_options="FBX_SCALE_ALL",
+            axis_forward="-Z", axis_up="Y", object_types={"MESH"}
+        )
+        bpy.ops.object.select_all(action="DESELECT")
 
+# Keep a complete editable source scene with studio lighting and a camera.
 bpy.ops.object.light_add(type="AREA", location=(7, -7, 9))
 bpy.context.object.data.energy = 1600
 bpy.context.object.data.shape = "DISK"
@@ -74,3 +163,5 @@ scene.camera = camera
 scene.render.engine = "BLENDER_EEVEE_NEXT"
 scene.render.resolution_x, scene.render.resolution_y = 1400, 900
 scene.render.resolution_percentage = 100
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT, "ChessBattlefield_Assets.blend"))
+print("Exported 12 faction piece FBX files and editable Blender source to", OUT)
